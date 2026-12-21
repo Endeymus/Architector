@@ -1,0 +1,1700 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchTrainer — подготовка к архитектурной секции</title>
+<style>
+:root{
+ --bg:#f6f8fc;--panel:#fff;--soft:#f3f6fb;--ink:#12213b;--mut:#576982;--sub:#6b7b94;
+ --line:#dfe6f0;--blue:#245ce0;--tint:#eaf1ff;--hero:#eaf2ff;--grid:#8bb1ef;
+ --green:#12815e;--mint:#e2f6ef;--amber:#ae5b09;--peach:#fff1df;--purple:#7750d2;--lilac:#f0ebff;
+ --rail:256px;--top:72px;--radius:16px;--pad:clamp(24px,3.35vw,62px);
+ color-scheme:light
+}
+:root[data-theme=dark]{
+ --bg:#0e1728;--panel:#182338;--soft:#1e2d45;--ink:#edf3ff;--mut:#bccae2;--sub:#a4b5cd;
+ --line:#33445f;--blue:#8eb4ff;--tint:#243b64;--hero:#192f54;--grid:#537ab2;
+ --green:#5edbb2;--mint:#173f40;--amber:#ffc27b;--peach:#493526;--purple:#c3aaff;--lilac:#382f55;
+ color-scheme:dark
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body,button,input,textarea,select{font-synthesis:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{border:none;background:none;cursor:pointer;padding:0}
+button:disabled{opacity:.55;cursor:default}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input,textarea,select,a,summary{outline-offset:4px}
+:focus-visible{outline:3px solid #5997ff}
+main:focus{outline:none}
+svg{display:block;flex-shrink:0}
+.icon{display:inline-block;vertical-align:middle;width:1.32em;height:1.32em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.24;letter-spacing:-.025em;font-weight:700}
+h1{font-size:clamp(26px,2.4vw,36px);margin-bottom:10px}
+h2{font-size:clamp(21px,1.65vw,26px)}
+h3{font-size:18px}
+small,.small{font-size:13px;color:var(--mut)}
+.muted,.intro{color:var(--mut)}
+.intro{max-width:76ch;font-size:16px}
+.row,.spread,.btn,.action,.iconbtn,.brand,.nav,.crumb,.search,.tile,.badgeline,.check,.pill,.progress-info{display:flex;align-items:center;gap:10px}
+.row,.spread,.badgeline{flex-wrap:wrap}
+.spread{justify-content:space-between}
+.spacer{flex:1}
+.btn,.iconbtn,.tile,.pill{justify-content:center;flex-shrink:0}
+.btn,.action{font-size:14px;line-height:1.35;font-weight:600;gap:8px}
+.btn{padding:11px 17px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-height:43px;max-width:100%;flex-shrink:1}
+.btn:hover:not(:disabled),.iconbtn:hover,.result:hover,.jump:hover{background:var(--soft);color:var(--blue)}
+.btn.primary{background:#275ee7;border-color:#275ee7;color:white;box-shadow:0 2px 3px #153a8e16}
+.btn.primary:hover:not(:disabled){background:#174dce;color:white}
+.btn.good{background:var(--mint);border-color:transparent;color:var(--green)}
+.btn.retry{background:var(--peach);border-color:transparent;color:var(--amber)}
+.btn.chosen{box-shadow:inset 0 0 0 2px currentColor}
+.action{color:var(--blue);padding:6px 0}
+.action:hover{text-decoration:underline;text-underline-offset:4px}
+.iconbtn{width:38px;height:38px;border-radius:9px;color:var(--mut);font-size:16px}
+.iconbtn .icon{width:21px;height:21px}
+.group{margin:32px 0 15px}
+.panel,.casecard{background:var(--panel);border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 2px 4px #0f244504}
+.box{padding:clamp(18px,2vw,30px)}
+.stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.pill{display:inline-flex;font-size:13px;gap:6px;line-height:1.4;border-radius:8px;padding:5px 10px;color:var(--blue);background:var(--tint);font-weight:550;flex-shrink:1}
+.pill.repeat,.tile.repeat{background:var(--peach);color:var(--amber)}
+.pill.know,.tile.know,.tile.feed,.tile.booking{background:var(--mint);color:var(--green)}
+.tile.chat,.tile.search{background:var(--lilac);color:var(--purple)}
+.tile.pay{background:var(--peach);color:var(--amber)}
+.tile{width:46px;height:46px;border-radius:13px;color:var(--blue);background:var(--tint);font-size:18px}
+.track{height:6px;overflow:hidden;border-radius:8px;background:var(--line)}
+.track i{display:block;background:var(--blue);height:100%;border-radius:inherit}
+main{width:100%;max-width:1290px;margin:auto;padding:32px var(--pad) 65px;overflow-wrap:anywhere}
+.shell{margin-left:var(--rail)}
+aside{position:fixed;inset:0 auto 0 0;z-index:5;width:var(--rail);background:#111e35;color:#ced8e9;display:flex;flex-direction:column}
+.brand{font-size:22px;letter-spacing:-.85px;font-weight:700;color:white;padding:0 24px;min-height:var(--top)}
+.brand svg{width:34px}
+.brand b{color:#8cb5ff;font-weight:inherit}
+.menu{padding:18px 14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#405171 transparent}
+.nav{font-size:14px;width:100%;text-align:left;min-height:43px;padding:10px 13px;border-radius:9px;gap:13px;line-height:1.32;margin-bottom:3px;font-weight:500}
+.nav .icon{color:#a7b8d3;width:19px;height:19px}
+.nav:hover{background:#20314e;color:white}
+.nav.active{color:#fff;background:#285fe5}
+.nav.active .icon,.nav.active .num,.nav.active .count{color:inherit}
+.count{font-size:12px;color:#b8c6df;margin-left:auto}
+.num{position:relative}
+.num::after{content:"";position:absolute;left:0;top:calc(100% + 1px);width:var(--learned);height:2px;background:#6be1c2;border-radius:4px}
+.navhead{border-top:1px solid #ffffff1a;color:#93a6c4;font-size:13px;font-weight:600;padding:21px 12px 9px;margin:16px 0 0}
+.num{font-size:12px;font-variant-numeric:tabular-nums;color:#879ebf;min-width:18px;text-align:center}
+.topics .nav{min-height:38px;margin:1px 0;gap:10px;font-size:13.5px}
+
+.bottom{margin-top:auto;padding:12px 14px 16px}
+.bottom .nav{margin:0}
+.progress-info{display:block;font-size:13px;padding:16px 12px 20px;border-top:1px solid #ffffff1a}
+.progress-info .track{background:#30415c;margin-top:11px}
+.progress-info i{background:#6597ff}
+.progress-info b{color:white}
+.topbar{height:var(--top);position:sticky;top:0;display:flex;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);gap:20px;z-index:3;padding:0 var(--pad)}
+.crumb{font-size:16px;font-weight:600;letter-spacing:-.015em;overflow:hidden}
+.crumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb .iconbtn{margin-left:-7px}
+.divider{height:20px;width:1px;background:var(--line);flex:none}
+.search{width:min(37vw,395px);background:var(--soft);color:var(--mut);border-radius:10px;padding:9px 13px;height:40px}
+.search input{border:0;outline:none;padding:0;background:none;width:100%;font-size:14px;color:var(--ink);min-width:0}
+.search:focus-within{box-shadow:0 0 0 2px var(--blue)}
+input::placeholder,textarea::placeholder{color:var(--sub)}
+kbd{text-align:center;font:12px/20px ui-monospace,monospace;min-width:21px;border-radius:5px;background:var(--panel);border:1px solid var(--line)}
+#shade{display:none}
+#storage{padding:10px var(--pad);background:var(--peach);color:var(--amber)}
+@media(min-width:1001px){
+ .collapsed aside{display:none}
+ .collapsed .shell{margin-left:0}
+}
+/* Лист с задачей и изометрической схемой */
+.hero{position:relative;overflow:hidden;background:linear-gradient(112deg,var(--hero),color-mix(in srgb,var(--hero) 91%,#88b8ff));border:1px solid color-mix(in srgb,var(--hero) 83%,#6495ef);border-radius:20px;isolation:isolate;display:flex;align-items:center;min-height:clamp(270px,22vw,315px);padding:clamp(28px,2.6vw,42px)}
+.hero:before{
+ content:"";position:absolute;inset:0;z-index:-2;opacity:.29;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+ background-size:24px 24px;mask-image:linear-gradient(100deg,transparent 28%,#000 85%)
+}
+.blueprint{width:46%;height:100%;max-width:555px;position:absolute;z-index:-1;right:0;top:0}
+.hero-info{width:57%}
+.badgeline{color:var(--blue);font-size:14px;font-weight:600;gap:9px;line-height:1.3}
+.badgeline .duration{font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.badgeline .divider{height:14px;background:color-mix(in srgb,var(--blue) 23%,transparent);margin:0 4px}
+.hero h1{font-size:clamp(30px,2.9vw,44px);line-height:1.12;letter-spacing:-.04em;margin:19px 0 12px}
+.hero p{font-size:clamp(15px,1.13vw,17px);max-width:49ch;line-height:1.55;color:var(--mut)}
+.hero .row{margin-top:24px;gap:12px}
+.hero .btn{min-height:46px;font-size:15px;padding-inline:19px}
+.hero .btn:not(.primary){border-color:color-mix(in srgb,var(--blue) 20%,var(--panel))}
+.overview{display:flex;align-items:center;gap:16px;padding:24px 26px}
+.metric{display:flex;align-items:center;gap:14px;flex:1;text-align:left;border-radius:10px}
+.metric b{font-size:25px;line-height:1.15;display:block;font-variant-numeric:tabular-nums}
+.metric small{font-size:14px;display:block;margin-top:3px}
+.metric:hover small{color:var(--blue)}
+.overview .divider{height:42px;margin-right:10px}
+.casegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.casecard{text-align:left;padding:21px;display:flex;flex-direction:column;transition:box-shadow .16s, border-color .16s}
+.casecard:hover{border-color:color-mix(in srgb,var(--blue) 54%,var(--line));box-shadow:0 7px 25px #0a3b8510}
+.casecard .spread{width:100%}
+.casecard strong{display:block;font-size:18px;line-height:1.3;letter-spacing:-.02em;margin:18px 0 8px}
+.casecard .desc{font-size:14px;color:var(--mut);line-height:1.52;margin-bottom:20px}
+.level{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:7px}
+.bars{display:inline-flex;align-items:end;gap:2px;height:14px}
+.bars i{background:var(--line);width:3.5px;border-radius:1px}
+.bars i:nth-child(1){height:6px}
+.bars i:nth-child(2){height:10px}
+.bars i:nth-child(3){height:14px}
+.bars.l1 i:first-child{background:var(--green)}
+.bars.l2 i:not(:last-child){background:#e8a12c}
+.bars.l3 i{background:#e46972}
+.casefoot{border-top:1px solid var(--line);padding-top:15px;margin-top:auto;font-size:13px;color:var(--mut)}
+.casefoot>.icon{color:var(--blue)}
+
+/* Материалы и тренировки */
+.tabs{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:var(--soft);border:1px solid var(--line);width:fit-content;max-width:100%;flex-wrap:wrap}
+.tabs button{font-size:14px;color:var(--mut);font-weight:550;padding:8px 14px;border-radius:8px}
+.tabs button:hover{color:var(--blue)}
+.tabs button[aria-pressed=true]{background:var(--panel);color:var(--blue);box-shadow:0 1px 5px #0f24451c}
+.theory{max-width:83ch;line-height:1.75;font-size:16px}
+.theory p+p{margin-top:16px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:590px}
+td,th{padding:14px 18px;font-size:14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft)}
+tr:last-child td{border:0}
+thead th:first-child{width:23%}
+tbody td:first-child{font-weight:550}
+.note{background:var(--soft);border-radius:11px;padding:15px 18px}
+.note.warning{background:var(--peach)}
+.note.warning b:first-child{color:var(--amber)}
+.reading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.reading a{display:inline-flex;align-items:center;gap:5px}
+.reading .icon{width:15px}
+details>summary{cursor:pointer;font-size:17px;font-weight:600;line-height:1.4}
+details[open]>summary{margin-bottom:16px}
+.flashcard{padding:18px 22px}
+.flashcard>summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 14px;list-style:none}
+.flashcard>summary::-webkit-details-marker{display:none}
+.flashcard>summary>.icon{grid-area:1/2/3/3;color:var(--sub)}
+.flashcard>summary:hover>.icon{color:var(--blue)}
+.flashcard[open]>summary>.icon{transform:rotate(90deg)}
+.flashcard>summary small{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:500;line-height:1.3}
+.flashcard .pill{font-size:12px;padding:3px 8px}
+.flashcard .answer{border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:680px){.flashcard{padding:16px}.flashcard>summary{font-size:16px;gap:6px}}
+details[open] .answer{animation:appear .14s ease}
+.answer{line-height:1.7;max-width:80ch;font-size:16px}
+.answer .note{font-size:15px;margin-top:18px}
+.filters{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:24px 0}
+.filters select{max-width:100%;width:auto;min-width:0}
+.focus{max-width:870px;margin:0 auto}
+.quiz{padding:clamp(22px,3vw,48px)}
+.quiz h2{line-height:1.35;font-size:clamp(21px,2.1vw,30px);margin:22px 0 16px}
+.quiz .answer{border-top:1px solid var(--line);padding-top:18px}
+.quiz .actions{margin-top:26px}
+.jump,.result{display:flex;align-items:center;gap:16px;padding:18px 22px;text-align:left;width:100%}
+.jump>.icon,.result>.icon{margin-left:auto;color:var(--sub)}
+.jump .track{width:100px}
+.jump strong,.result strong{display:block;font-size:16px}
+.result small{display:block;margin-bottom:4px}
+.empty{text-align:center;padding:35px 20px}
+.empty .row{justify-content:center;margin-top:18px}
+.empty p{margin:8px auto;color:var(--mut);max-width:60ch}
+.clock{font-size:27px;font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.03em}
+.clock.low{color:var(--amber)}
+.timer{padding:15px 22px;gap:14px}
+.phasebar{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.nav [id^="done-"]{margin-left:auto;color:#6be1c2}
+.nav [id^="done-"] .icon{color:inherit;width:15px;height:15px}
+.phasebar button{text-align:left;color:var(--mut);font-size:13px;border-top:5px solid var(--line);padding:10px 0;line-height:1.3}
+.phasebar button[aria-pressed=true],.phasebar button:hover{color:var(--blue);border-color:var(--blue);font-weight:600}
+.phasebar button.filled:not([aria-pressed=true]){border-color:var(--green)}
+.stepno{color:var(--blue);font-size:14px;font-weight:600}
+.question{font-size:20px;letter-spacing:-.015em;line-height:1.4}
+.interview{font-size:16px}
+.check{cursor:pointer;align-items:flex-start;margin-top:14px;max-width:85ch}
+.check input{flex-shrink:0;width:18px;height:18px;accent-color:var(--green);margin:3px 1px}
+.check input:checked+span{color:var(--mut)}
+.flows{background-color:var(--soft);background-image:radial-gradient(var(--line) 1px, transparent 1px);background-size:13px 13px;border-radius:12px;padding:18px;display:grid;gap:14px;min-width:0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.flow+.flow{border-top:1px dashed var(--line);padding-top:14px}
+.flow span{background:var(--panel);border:1px solid var(--grid);color:var(--blue);font-size:14px;font-weight:600;line-height:1.35;padding:9px 13px;border-radius:9px;max-width:100%}
+.flow .icon{color:var(--blue)}
+@media(max-width:600px){
+ .flow{flex-direction:column;align-items:center;gap:5px}
+ .flow span{width:100%;text-align:center}
+ .flow .icon{transform:rotate(90deg)}
+}
+.written{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+label.field{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:600}
+.field input,textarea,select{width:100%;max-width:100%;font-size:15px;line-height:1.5;font-weight:400;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 75%,var(--mut));border-radius:9px;padding:10px 12px;min-width:0}
+select{cursor:pointer}
+textarea{min-height:110px;resize:vertical;display:block}
+#notes{font-size:16px;min-height:155px}
+.adrgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:22px}
+.adrgrid .preview{position:sticky;top:calc(var(--top) + 18px)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:#13223b;color:#e3edff;border-radius:14px;padding:22px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:calc(100vh - var(--top) - 145px)}
+dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;color:var(--ink);width:min(440px,92vw);padding:26px}
+dialog::backdrop{background:#07122780}
+dialog p{margin:12px 0 22px}
+@keyframes appear{from{opacity:0;transform:translateY(3px)}}
+@media(max-width:1180px){
+ :root{--rail:230px;--pad:28px}
+ .menu{padding:12px 10px}
+ .topics .nav{font-size:13px;gap:8px}
+ .hero .btn{font-size:14px;padding-inline:14px}
+ .hero-info{width:59%}
+ .blueprint{width:43%}
+ .overview{padding:20px;gap:12px}
+ .overview .divider{margin:0}
+ .metric{gap:9px}
+ .metric small{font-size:13px}
+ .casegrid{gap:13px}
+ .casecard{padding:18px}
+}
+@media(max-width:1000px){
+ :root{--rail:264px;--top:64px}
+ aside{display:none}
+ .shell{margin:0}
+ .drawer aside{display:flex}
+ .drawer #shade{display:block;position:fixed;inset:0;background:#09183180;z-index:4}
+ .drawer{overflow:hidden}
+ .topics .nav{font-size:14px}
+ .search{width:min(48vw,365px)}
+}
+@media(max-width:820px){
+ .overview{flex-wrap:wrap}
+ .overview>.btn{flex-basis:100%}
+ .adrgrid{grid-template-columns:minmax(0,1fr)}
+ .adrgrid .preview{position:static}
+ .hero-info{width:63%}
+ .blueprint{width:40%;right:-2%}
+ .casegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .casegrid.featured .casecard:nth-child(3){display:none}
+ .casecard{padding:20px}
+}
+@media(max-width:680px){
+ :root{--pad:16px;--radius:14px;--top:60px}
+ .topbar{gap:8px}
+ .crumb .divider,.crumb span,.topbar>.divider,.topbar>.spacer,kbd{display:none}
+ .search{flex:1;min-width:0;padding:7px 10px;height:38px;gap:7px}
+ .search input,.field input,select,textarea{font-size:16px}
+ .search input::placeholder{font-size:13px}
+ .iconbtn{width:34px}
+ main{padding-block:18px 46px}
+ .hero{border-radius:16px;display:block;padding:21px}
+ .hero-info{width:100%}
+ .hero h1{font-size:27px;margin:14px 0 10px}
+ .hero p{font-size:14px}
+ .hero .row{margin-top:14px;gap:8px}
+ .hero .btn{font-size:14px;padding:11px 13px;min-height:42px}
+ .hero .btn:not(.primary){padding-inline:11px}
+ .hero .btn:not(.primary) span{display:none}
+ .blueprint{position:relative;width:100%;right:auto;height:166px;margin:0 auto -8px}
+ .hero:before{mask-image:linear-gradient(transparent 8%,#000 85%)}
+ .badgeline{font-size:13px}
+ .overview{gap:14px 4px;padding:16px 10px}
+ .overview .btn{margin:0 5px}
+ .metric{flex-direction:column;text-align:center;gap:6px}
+ .metric b{font-size:21px}
+ .metric small{font-size:12px}
+ .metric .tile{width:34px;height:34px;font-size:14px;border-radius:10px}
+ .group{margin:23px 0 12px;gap:6px}
+ .group h2{font-size:20px}
+ .action{font-size:13px}
+ .casegrid{grid-template-columns:minmax(0,1fr)}
+ .casegrid.featured .casecard:nth-child(3){display:flex}
+ .casecard strong{margin-top:14px}
+ .casecard .desc{margin-bottom:14px}
+ .casecard{padding:18px}
+ .tabs button{padding:7px 9px;font-size:13px}
+ .jump,.result{padding:14px;gap:12px}
+ .jump .track{width:56px}
+ .jump strong{font-size:14px}
+ .timer{padding:14px}
+ .timer .btn{padding:9px 11px;font-size:13px}
+ .clock{font-size:23px}
+ .phasebar{grid-template-columns:repeat(3,1fr)}
+ .phasebar button{font-size:12px;padding:7px 0}
+ .question{font-size:18px}
+ .theory,.answer,.interview{font-size:15px}
+ .filters{gap:10px;margin:16px 0}
+ .filters select{flex-grow:1}
+ .btn{padding:10px 13px}
+ .box{padding:17px}
+ .quiz{padding:20px}
+}
+@media(max-height:840px){
+ .menu{padding-block:8px}
+ .nav{min-height:37px;padding-block:8px}
+ .topics .nav{min-height:34px;padding-block:6px}
+ .navhead{padding-top:14px;margin-top:12px}
+ .bottom{padding-block:4px 10px}
+ .progress-info{padding-block:12px}
+}
+@media(max-height:740px){
+ aside{overflow:auto}
+ .menu{flex-shrink:0;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside aria-label="Разделы тренажёра" id="rail">
+ <button class="brand" data-go="home" aria-label="ArchTrainer, обзор">
+  <svg viewBox="0 0 36 38" fill="none" aria-hidden="true">
+   <path d="M1 26 18 17 35 26 18 36Z" fill="#4579ef"/>
+   <path d="M1 19 18 10 35 19 18 29Z" fill="#87afff" stroke="#111e35" stroke-width="2"/>
+   <path d="M1 11 18 2 35 11 18 21Z" fill="#e0ecff" stroke="#111e35" stroke-width="2"/>
+   <path d="m18 6 9 5-9 5-9-5Z" fill="#477fff"/>
+  </svg><span>Arch<b>Trainer</b></span>
+ </button>
+ <div class="menu">
+  <nav id="primary" aria-label="Практика"></nav>
+  <div class="navhead">Теория по темам</div>
+  <nav class="topics" id="topics" aria-label="Теория"></nav>
+ </div>
+ <div class="bottom">
+  <div class="progress-info" id="progress"></div>
+  <nav id="sourcesNav" aria-label="Источники"></nav>
+ </div>
+</aside>
+<button id="shade" aria-label="Закрыть меню" tabindex="-1"></button>
+<div class="shell">
+ <header class="topbar">
+  <div class="crumb"><button class="iconbtn" id="menuBtn" aria-controls="rail" aria-label="Меню"></button><i class="divider"></i><span id="current"></span></div>
+  <div class="spacer"></div>
+  <label class="search"><input id="q" type="search" autocomplete="off" placeholder="Поиск по темам, карточкам и кейсам" aria-label="Поиск по тренажёру"><kbd>/</kbd></label>
+  <i class="divider"></i>
+  <button class="iconbtn" id="themeBtn"></button>
+ </header>
+ <div id="storage" role="status" hidden>Хранилище недоступно. Изменения останутся в памяти до перезагрузки страницы.</div>
+ <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="confirm">
+ <form method="dialog">
+  <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+  <div class="row"><button class="btn" autofocus value="cancel">Отмена</button><button class="btn primary" value="ok">Продолжить</button></div>
+ </form>
+</dialog>
+<script>
+/* ================= DATA: 9 SHELVES ================= */
+const SHELVES=[
+{id:"mind",n:"01",title:"Архитектурное мышление",src:"Фундаментальный подход, гл. 2, 4–6 · Современный подход, гл. 1, 15 · Клеппман, гл. 1",
+ theory:[
+  "<b>Архитектурное мышление (гл. 2, с. 47–49)</b> — «архитектор смотрит на вещи не так, как разработчик, аналогично тому как метеоролог смотрит на облака не так, как художник». Четыре особенности: 1) понимание границы архитектура/проектирование; 2) широкий спектр знаний при достаточной глубине в нужных местах; 3) осознание, анализ и баланс компромиссов; 4) понимание бизнес-факторов и их влияния на решения.",
+  "<b>Свойства архитектуры (гл. 4, с. 84–86):</b> авторы не любят термин «нефункциональные требования» — он «придаёт пренебрежение»: «как убедить команду уделять внимание чему-то нефункциональному?». Свойства бывают <b>явные</b> (указаны в требованиях) и <b>неявные</b> (подразумеваются задачей; классический пример — «устранение технического долга», которого нет ни в одном документе требований, с. 86). Свойство становится архитектурным, когда требует особой структуры: платежи через сторонний процессор — стандартные меры; платежи внутри приложения — специальный изолированный модуль/сервис (с. 86).",
+  "<b>Выбор свойств (гл. 5, с. 95–97):</b> три источника выявления — задачи предметной области, требования, неявные особенности домена. Совет книги: «стремитесь к максимально короткому списку». Антипаттерн — <b>универсальная архитектура</b>, пытающаяся поддержать все свойства сразу: каждое новое свойство усложняет дизайн и наращивает сложность ещё до реализации. <b>Silicon Sandwiches (с. 104):</b> масштабируемость не указана в требованиях магазина сэндвичей, но архитектор видит всплески обеденного трафика — и то, что падение внешнего картографического сервиса не должно ронять сайт, а лишь отключать данные о трафике.",
+  "<b>Измерение и управление (гл. 6, с. 109–110, 115):</b> три проблемы свойств — не физического плана (как спроектировать «гибкость»?), разные определения даже внутри компании, слишком сложные (гибкость раскладывается на модульность + развёртываемость + тестируемость). Решение — <b>архитектурная функция пригодности</b>: «любой механизм, предоставляющий объективную оценку целостности какого-либо архитектурного свойства». Примеры книги: JDepend-тест на циклы (пример 6.2, с. 117–119) и ArchUnit-правила слоёв Controller→Service→Persistence (пример 6.4, с. 121); в .NET — NetArchTest.",
+  "<b>Наименее худший вариант:</b> плохой архитектуры не бывает — бывает архитектура под чужие требования. Всегда артикулируйте, чем жертвуете и почему."
+ ],
+ table:{h:["Требование","Тянет систему к…","Чем платим"],rows:[
+  ["p99 &lt; 100 мс, много чтений","кеши, реплики для чтения, CDN","устаревание данных, инвалидация"],
+  ["Доступность 99.99%","репликация, мульти-AZ, деградация функций","стоимость, сложность эксплуатации"],
+  ["Быстрые поставки / малый бюджет","монолит, managed-сервисы","потолок масштабирования, vendor lock-in"],
+  ["Частые изменения разными командами","модульность, независимые деплои","распределённость, сетевые отказы"],
+  ["Обеденные всплески Silicon Sandwiches (неявное свойство)","масштабируемость/адаптивность, хотя в требованиях их нет","их легко пропустить: явные требования их не содержат (с. 104)"]
+ ]},
+ cards:[
+  {q:"«Расскажите про ваш последний архитектурный выбор» — как отвечать?",a:"Опишите ограничение, сравните реальные варианты и назовите цену выбора. Завершите измеримым результатом. Например, мы вынесли отправку писем в фоновую очередь. Оформление заказа теперь укладывается в 300 мс даже при сбое почты, но приходится следить за задержкой доставки и обрабатывать повторы.",trap:"Ловушка: рассказывать только про выбранное решение. Без альтернатив и цены ответ звучит как «мы так сделали, потому что так принято»."},
+  {q:"Что такое архитектурно-значимое требование (ASR)?",a:"Требование, которое влияет на устройство системы. Примеры — пиковая нагрузка, допустимая потеря данных (RPO), целевая доступность, работа без сети. Объясните, какое решение пришлось изменить из-за этого требования.",trap:"Функция тоже может менять архитектуру. Как изменится корзина, если покупатель должен редактировать её офлайн с нескольких устройств?"},
+  {q:"Как разрешать спор «монолит vs микросервисы» на интервью?",a:"Через свойства: скорость поставки, командная автономность, независимое масштабирование, цена распределённости (8 заблуждений о сети). Вывод обычно: модульный монолит → выделять сервисы по боли, а не по моде.",trap:"Ловушка: называть микросервисы «современным подходом». Нет «современного» — есть требования; за модой интервьюер видит неопытность."},
+  {q:"Что делать, если требования противоречивы (быстро + надёжно + дёшево)?",a:"Явно назвать тройку противоречий, предложить приоритезацию цифрами: «доступность 99.9% = 43 мин простоя/мес — ок?» и зафиксировать компромисс. Архитектор — тот, кто делает компромисс явным.",trap:"Ловушка: обещать всё сразу. Интервьюер senior-уровня за это снижает оценку сильнее, чем за любое техническое решение."},
+  {q:"Четыре особенности архитектурного мышления — назовите",a:"1) Понимание различия между архитектурой и проектированием и способность сотрудничать с разработчиками ради работоспособности архитектуры; 2) широта технических знаний при сохранении глубины там, где нужно видеть решения раньше других; 3) осознание, анализ и баланс компромиссов; 4) понимание бизнес-факторов и их влияния (гл. 2, с. 48–49).",trap:"Метафора из книги: «архитектор смотрит на вещи не так, как разработчик, аналогично тому как метеоролог смотрит на облака не так, как художник» — одна фраза, а интервьюер уже понял ваш уровень рефлексии."},
+  {q:"Почему «универсальная архитектура» — антипаттерн?",a:"Попытка поддерживать все свойства сразу: с каждым новым свойством усложняется дизайн всей системы, а поддержка чрезмерного их количества наращивает сложность ещё до практической реализации (гл. 5, с. 96–97). Совет книги: при обсуждении со стейкхолдерами список ключевых свойств стремиться сделать максимально коротким.",trap:"На интервью это сильный ход против «мы сделаем платформу под всё»: спросите, какие 3 свойства главные именно у этого продукта, и что сознательно приносим в жертву."},
+  {q:"Что такое архитектурная функция пригодности? Приведите пример",a:"Дословно (с. 115): «любой механизм, предоставляющий объективную оценку целостности какого-либо архитектурного свойства или сочетания свойств». Пример 6.2: JDepend-тест, который падает при обнаружении циклических зависимостей пакетов и подключается к непрерывной сборке; пример 6.4: ArchUnit-правила layeredArchitecture() — Controller не доступен никому, Service доступен только Controller, Persistence только Service. В .NET — NetArchTest.",trap:"Ключевая мысль с. 119: функция пригодности почти не мешает повседневному кодированию, но «роль для архитекторов трудно переоценить» — это контроль важных, но несрочных свойств, которые срочность иначе вытесняет."},
+  {q:"Явные и неявные свойства: где интервьюер ловит кандидатов?",a:"Явные — прямо в требованиях; неявные — следуют из домена и в требованиях отсутствуют: устранение техдолга (с. 86), обеденные всплески у Silicon Sandwiches (с. 104), отказ внешнего картографического сервиса, который должен лишь отключать данные о трафике, а не ронять сайт. Архитектор обязан выявлять неявные сам — это его ключевая обязанность по гл. 4–5.",trap:"Ловушка: отвечать только на то, что написано в ТЗ. Сильный кандидат на уточняющих вопросах добавляет: «а что будет в обеденный пик? а если внешний сервис упадёт?» — именно так книга учит видеть архитектуру."}
+ ]},
+{id:"modularity",n:"02",title:"Модульность и гранулярность",src:"Фундаментальный подход, гл. 3, 7–8 · Современный подход, гл. 2–7",
+ theory:[
+  "<b>Архитектурный квант (гл. 2, с. 51, дословно):</b> «независимо развёртываемый артефакт с высокой функциональной связностью (cohesion), высокой статической связанностью (coupling) и синхронной динамической связанностью». Следствие (с. 52): монолит, развёрнутый как единое целое, — <b>по определению один квант</b>; а система с общей базой данных не удовлетворяет критериям квантования, если развёртывание базы не является обязательным этапом развёртывания приложения, — «многие распределённые системы терпят неудачу из-за того, что используют общую базу данных, имеющую собственную частоту развёртывания».",
+  "<b>Статическая vs динамическая связанность (с. 51):</b> статическая описывает, как сервисы <b>переплетены</b> (зависимости, разрешаемые контрактами: ОС, фреймворки, библиотеки, своя БД), а динамическая — как сервисы <b>вызывают друг друга</b> во время выполнения (синхронно/асинхронно). Без своей БД сервис не работает — это статическая связанность; вызовы другим сервисам в рабочем процессе — динамическая.",
+  "<b>Движущие силы модульности (гл. 3, с. 73–74, рис. 3.3):</b> пять характеристик дают гибкость → скорость вывода на рынок → конкурентное преимущество: <b>сопровождаемость, тестируемость, развёртываемость, масштабируемость, доступность/отказоустойчивость</b>. И предупреждение книги: «архитекторы не должны делить систему на мелкие части, если не существует чётких бизнес-предпосылок».",
+  "<b>Модульность ≠ гранулярность (гл. 7, с. 221):</b> модульность — разделение системы на части, гранулярность — размер этих частей; «большинство проблем в распределённых системах связано не с модульностью, а с гранулярностью». Метрика размера — не строки кода и не классы (у каждого свой стиль), а <b>количество инструкций</b>: одно завершённое действие в исходном коде.",
+  "<b>Паттерны декомпозиции компонентов (гл. 5)</b> — методичный путь от монолита: идентификация компонентов и их размеров (с. 106) → объединение общих компонентов предметной области (с. 119) → упрощение иерархии (с. 127) → определение зависимостей (с. 137) → создание предметных областей (с. 147) → создание предметных сервисов (с. 154). Начинать «отламывать по кусочку» без метода книга называет <b>антипаттерном миграции слонов</b> (гл. 4, с. 89)."
+ ],
+ table:{h:["Вопрос при выборе гранулярности","Силы дезинтеграции — резать (гл. 7)","Силы интеграции — объединять (гл. 7)"],rows:[
+  ["Когда менять размер сервиса?","область действия и функциональность (много несвязанного)·изменчивость кода (меняется одна часть)·масштабируемость/пропускная способность (части грузятся по-разному)","транзакции базы данных через границы·рабочий процесс и хореография·общий код·отношения в данных"],
+  ["Отказоустойчивость","сбои в одной части валят критические функции","каскадные отказы через сеть хуже, чем внутри"],
+  ["Безопасность / расширяемость","части нужна повышенная безопасность / постоянные новые контексты","единый периметр проще защищать целиком"],
+  ["Ошибка новичков (с. 221)","уделяют слишком много внимания силам дезинтеграции…","…и игнорируют силы интеграции"]
+ ]},
+ cards:[
+  {q:"Как определить границы сервисов?",a:"По <b>архитектурным квантам</b>: сначала компоненты с высокой связностью, потом проверка — можно ли деплоить и масштабировать независимо? Плюс владение данными: у сервиса своя БД, чужие данные — только через API/события.",trap:"Ловушка: резать по техническим слоям (все контроллеры вместе, все БД вместе) — это «распределённый монолит»."},
+  {q:"Почему «один сервис = одна таблица» — плохой совет?",a:"Гранулярность определяется силами контекста, а не счётчиком таблиц. Мелкие сервисы усиливают связанность через сеть: распределённые транзакции, саги, latency, частичные отказы.",trap:"Ловушка: наоборот, монолит из 200 экранов — тоже плохо. Покажите баланс: декомпозиция по мере боли (преждевременная декомпозиция = корень зла)."},
+  {q:"Что такое коннасценция и причём тут интервью?",a:"Степень, в которой изменение должно происходить синхронно в нескольких местах: по имени, типу, значению, алгоритму, таймингу… Самая слабая (безопасная) — алгоритмическая по процессу выполнения; прочтите ряд: имя → тип → значение → смысл → алгоритм → исполнение.",trap:"Интервьюер может спросить про «магические константы, общие конфиги, одинаковые таймауты» — это и есть сильная коннасценция в жизни."},
+  {q:"Afferent/efferent coupling и «главная последовательность»",a:"Метрики Роберта Мартина: эфферентная связанность — сколько зависишь сам; афферентная — сколько зависит от тебя. Стабильные модули не должны зависеть от нестабильных; расстояние от главной последовательности показывает дисбаланс абстракции и нестабильности.",trap:"Отвечать стоит на уровне идеи («стабильное ядро не тянет за собой изменяющийся край»), цифры Ca/Ce нужны только если спросили глубже."},
+  {q:"Что такое архитектурный квант и как проверить его границы?",a:"«Независимо развёртываемый артефакт с высокой функциональной связностью, высокой статической связанностью и синхронной динамической связанностью» (Современный подход, гл. 2, с. 51). Монолит = один квант. Квант включает общие точки сопряжения — например, свою базу данных.",trap:"Killer-деталь с. 52: «любая система, использующая общую базу данных, не удовлетворяет критериям квантования», если деплой БД не обязателен при деплое приложения. Общая БД = нет независимого развёртывания, даже если сервисов десять."},
+  {q:"Статическая и динамическая связанность — в чём разница?",a:"Статическая = как сервисы переплетены: контракты, ОС, библиотеки, собственная БД (без данных сервис не работает). Динамическая = как вызывают друг друга в рантайме: синхронные/асинхронные вызовы в рабочем процессе. Одна — операционные зависимости, вторая — коммуникационные (с. 51).",trap:"На интервью это сильный ход: «у нас десять сервисов, но одна БД — статически они один квант, мы распределённый монолит». Интервьюер услышит именно эту диагностику."},
+  {q:"Модульность и гранулярность — это одно и то же?",a:"Нет (гл. 7, с. 221): модульность — разделение системы на части, гранулярность — размер этих частей. Большинство проблем распределённых систем — от неверной гранулярности, а не от самой идеи декомпозиции. Размер сервиса мерить не строками кода, а количеством инструкций.",trap:"Если интервьюер скажет «сделаем гранулярность поменьше» — уточняйте, какая сила дезинтеграции это обосновывает; одна веская сила — обычно достаточно для разделения (книга, с. 222)."},
+  {q:"Назовите шесть сил дезинтеграции гранулярности",a:"1) Область действия и функциональность — сервис делает много несвязанного; 2) Изменчивость кода — меняется только одна его часть; 3) Масштабируемость и пропускная способность — части надо масштабировать по-разному; 4) Отказоустойчивость — сбои в одной части валят критические функции; 5) Безопасность — части нужна повышенная защита; 6) Расширяемость — постоянно добавляются новые контексты (гл. 7, с. 222–223).",trap:"Обратная сторона, которую новички забывают (с. 221): силы интеграции — транзакции БД, рабочие процессы/хореография, общий код, отношения в данных. Баланс именно этих двух групп и есть размер сервиса."},
+  {q:"Как декомпозировать монолит методично, а не «по кусочку»?",a:"Паттерны гл. 5 по порядку: идентифицировать компоненты и их размеры → объединить общие компоненты предметной области → упростить иерархию → определить зависимости → создать предметные области компонентов → создать предметные сервисы. Каждый паттерн в книге сопровождается функциями пригодности (fitness functions) для контроля.",trap:"«Начнём с отчётности или базы знаний, там проще» без анализа зависимостей и данных — то, что Логан в гл. 4 (с. 89) называет антипаттерном миграции слонов: большой кусок без плана."}
+ ]},
+{id:"styles",n:"03",title:"Архитектурные стили",src:"Фундаментальный подход, гл. 9–18 · awesome: Foundations, Software Architecture",
+ theory:[
+  "Стиль — это <b>топология + правила взаимодействия</b>. Выбор стиля = выбор, какие свойства усиливаем, а какие приносим в жертву. Сравнивайте стили по свойствам, а не по популярности. Книга делит стили на <b>монолитные</b> (layered, pipe-filter, microkernel — один развёртываемый блок) и <b>распределённые</b> (service-based, EDA, space-based, SOA, микросервисы), и у каждой главы своя «звёздная» таблица свойств (1★ — слабо, 5★ — сильная сторона).",
+  "<b>Многоуровневая (гл. 10, рис. 10.6, с. 179):</b> простота 5★ и общие затраты 5★ — но развёртываемость, адаптируемость, эволюционность, отказоустойчивость, модульность и масштабируемость все по 1★, производительность 2★, надёжность 3★. Один квант: простое трёхстрочное изменение тянет повторное развёртывание модуля/БД/конфига, а MTTR монолита — от 2 минут у маленьких приложений до 15+ минут у крупных (с. 180).",
+  "<b>Микросервисы (гл. 17, рис. 17.13, с. 312):</b> предметное разбиение по bounded context (DDD); адаптивность, эволюционность, модульность и масштабируемость — 5★, развёртываемость и отказоустойчивость 4★, но производительность всего 2★ (масса сетевых вызовов и проверка безопасности в каждом эндпоинте), простота и общие затраты — 1★. Книга прямо: «микросервисы не могли бы существовать без DevOps-революции» (с. 311).",
+  "<b>Event-driven (гл. 14, рис. 14.22, с. 252):</b> техническое разбиение, от одного до нескольких квантов; производительность, масштабируемость и отказоустойчивость — 5★ за счёт competing consumers и асинхронности, эволюционность 5★; простота — 1★, тестируемость 2★ («протестировать детерминированные потоки в событийной модели нельзя — маршруты и результаты неизвестны»). Две топологии: <b>брокер</b> (свободная публикация/подписка) и <b>медиатор</b> (центральный координатор событий).",
+  "<b>Микроядерная (гл. 12):</b> единственная, кто может иметь и предметное, и техническое разбиение; сильные стороны — простота и затраты (как у layered), слабые — масштабируемость, отказоустойчивость и расширяемость из-за монолитного деплоя, квант всегда один. <b>Пространственная (гл. 15)</b> — параллельные processing units под непредсказуемые всплески (аукционы, продажа билетов). <b>Оркестрированная SOA (гл. 16)</b> — предостережение: техническое разбиение ради переиспользования «превратилось в кошмар», предметное действие CatalogCheckout оказалось распилено «в пыль».",
+  "Помните <b>8 заблуждений о распределённых системах</b> (Дойч и коллеги из Sun, 1994; гл. 9, с. 162): сеть надёжна, задержка нулевая, пропускная способность бесконечна, есть один админ, топология статична, безопасна, однородна, передача бесплатна. Все восемь — ложь. И девиз гл. 18: «<b>Всё зависит от конкретных обстоятельств!</b>» — выбор стиля есть анализ компромиссов по свойствам, предметной области и стратегическим целям, а не следование моде."
+ ],
+ table:{h:["Стиль (гл.)","Разбиение / кванты","Сильные стороны по книге","Цена / слабые стороны"],rows:[
+  ["Многоуровневая (10)","техническое · 1 квант","простота 5★, общие затраты 5★, надёжность 3★ (нет сетевого трафика)","развёртываемость/масштаб/отказоустойчивость по 1★; MTTR 2–15+ мин; производительность 2★"],
+  ["Конвейерная (11)","техническое · потоки через каналы","модульность фильтров, параллельность шагов, Kafka-пример книги","состояние между фильтрами; порядок и backpressure — ваши проблемы"],
+  ["Микроядерная (12)","предметное или техническое · 1 квант","простота и затраты; расширяемость плагинами третьих сторон","масштаб и отказоустойчивость слабые из-за монолитного деплоя; жёсткие контракты ядра"],
+  ["На основе сервисов (13)","предметное · от 1 до нескольких квантов","предметные сервисы-независимые модули, баланс монолита и микросервисов","гранулярность сервиса — главный риск: слишком крупный, он снова монолит"],
+  ["Управляемая событиями (14)","техническое · 1–несколько квантов","производительность/масштаб/отказоустойчивость 5★ (competing consumers)","простота 1★, тестируемость 2★; «меньшая определённость исхода потока событий»"],
+  ["На основе пространства (15)","параллельные processing units","непредсказуемые всплески: билеты, аукционы; единицы включаются/выключаются по нагрузке","синхронизация зон, цена простаивающих блоков в обычное время"],
+  ["Оркестрированная SOA (16)","техническое (урок книги)","переиспользование кода — на бумаге","предметные действия распилены «в пыль»; книга называет это кошмаром"],
+  ["Микросервисы (17)","предметное · от 1 кванта и более","адаптивность/эволюция/модульность/масштаб 5★; «эталон квантов»","простота и затраты 1★; производительность 2★ — сеть и auth на каждом вызове"]
+ ]},
+ cards:[
+  {q:"Чем service-based архитектура отличается от микросервисов?",a:"Размером автономной единицы и гранулярностью: в service-based сервис крупнее (несколько bounded contexts), деплой реже, внутри может быть монолитной частью. Микросервис — максимально мелкий независимый квант.",trap:"Ловушка: отвечать «микросервисы круче». Правильно: это спектр гранулярности, выбор — из сил (см. полку 02)."},
+  {q:"Когда event-driven — плохая идея?",a:"Когда нужны немедленные консистентные ответы и простые транзакции: кошелёк, бронирование слотов. События добавляют eventual consistency, дубли и «а что уже произошло?» — отлаживать distributed workflow тяжелее синхронного вызова.",trap:"Интервьюер спросит: «как отследите цепочку событий?» — ответ: correlation-id сквозь все события + трассировка; без этого EDA слепа."},
+  {q:"Назовите заблуждения о распределённых системах",a:"Сеть надёжна; задержка нулевая; пропускная способность бесконечна; сеть безопасна; топология не меняется; один администратор; передача данных бесплатна; сеть однородна. Каждое превращается в sold вопросы про таймауты, ретраи и идемпотентность.",trap:"Практический вывод интервьюера: «значит, все вызовы — с таймаутом, ретраями с бэкоффом и идемпотентностью». Назовите это явно."},
+  {q:"Как выбрать стиль за 2 минуты на интервью?",a:"От требований: нужна транзакционная целостность и скорость команды → монолит модульный; разные потребительские нагрузки и команды → микросервисы; потоковые данные → конвейер/EDA; плагины третьих сторон → microkernel. Затем — цена выбора. Девиз книги (гл. 18): «Всё зависит от конкретных обстоятельств!»",trap:"Ловушка: перечислять стили вместо выбора. Интервьюер ждёт решение с обоснованием под заданные ASR."},
+  {q:"Оцените многоуровневую архитектуру по свойствам (рис. 10.6)",a:"Простота 5★ и общие затраты 5★ — главные силы; надёжность средняя 3★ (нет сети и задержек распределённых систем, но монолитный деплой и низкая тестируемость). Всё остальное — пределе: развёртываемость, адаптируемость, эволюционность, отказоустойчивость, модульность, масштабируемость — по 1★, производительность 2★. Один квант: масштабируются только все слои целиком.",trap:"Killer-деталь с. 179–180: «простое трёхстрочное изменение» в монолите тянет повторное развёртывание и десятки правок; MTTR — от 2 минут (маленькие) до 15+ минут (крупные). Интервьюер любит спросить «а что такое MTTR у вашего монолита?»"},
+  {q:"Брокер vs медиатор в event-driven архитектуре?",a:"Брокер: компоненты свободно публикуют события в шину/брокер, подписчики реагируют сами — максимальная развязка, но поток сложно отследить. Медиатор: центральный компонент маршрутизирует и координирует события — видна картина и проще контроль, но медиатор — ответственность за доступность и потенциальное узкое место.",trap:"Книга (с. 252): EDA имеет техническое разбиение — предметная область распределена между обработчиками и связана медиаторами/очередями; изменения в одной области влияют на многих участников. Поэтому «свободная шина» без дисциплины контрактов быстро становится спагетти."},
+  {q:"Откуда в микросервисах bounded context и почему это важно? (гл. 17)",a:"Микросервисы выросли из DDD: ограниченный контекст — область, внутри которой код и схемы данных связаны, а снаружи независимы. Границы сервисов должны совпадать с предметными областями, а не с техническими слоями. Поэтому микросервисы — предметно-ориентированная архитектура с самыми выраженными квантами.",trap:"Если резать микросервисы по техническим слоям (все БД вместе, все API вместе) — получите распределённый монолит с сетевыми задержками вместо преимуществ."},
+  {q:"Когда space-based, а не микросервисы? (гл. 15)",a:"Когда нагрузка непредсказуемо всплескивает и спадает: продажа билетов трижды в год, онлайн-аукционы. Параллельные обрабатывающие блоки запускаются перед всплеском в режиме ожидания и останавливаются после; каждый аукцион/сессия может иметь свои блоки для согласованности данных торгов.",trap:"Цена: синхронизация между зонами и простаивающие блоки в обычное время. Интервьюер спросит «а что в 350 дней в году?» — ответ про автоскейлинг/выключение блоков."},
+  {q:"Почему оркестрированная SOA — антипример? (гл. 16)",a:"Книга честно рассказывает провал: разбиение по техническим признакам ради переиспользования кода привело к тому, что предметное действие (оформление заказа CatalogCheckout) оказалось распределено мелкими частями по всей архитектуре — «превратилось в пыль». Переиспользование на уровне кода обернулось связанностью на уровне предметной области.",trap:"Вывод для интервью: переиспользование важнее не на уровне кода, а на уровне сервисов/домена; техническое разбиение без предметного — путь к распределённому монолиту."}
+ ]},
+{id:"datastorage",n:"04",title:"Модели данных и хранение",src:"Kleppmann, гл. 2–4 · awesome: Data",
+ theory:[
+  "<b>Модели данных (гл. 2, резюме 2.4, с. 90–91):</b> иерархическая модель (одно большое дерево) плохо подходила для связей «многие-ко-многим» — для них придумали реляционную модель. Документная — «для сценариев, при которых данные поступают в виде отдельных документов и связи между документами редки». Графовая — связи первого класса; Datalog поверх неё ценен тем, что «правила можно комбинировать и повторно использовать в различных запросах».",
+  "<b>B-деревья — с цифрами (гл. 3, с. 110):</b> коэффициент ветвления обычно — сотни ссылок на страницу; глубина O(log n), большинству БД хватает 3–4 уровней: «четырёхуровневое дерево страниц по 4 Кбайт с коэффициентом ветвления 500 может хранить до 256 Тбайт». Надёжность — журнал предзаписи (WAL): страница перезаписывается на месте, все ссылки остаются рабочими.",
+  "<b>LSM-деревья (с. 114–115):</b> последовательные записи и сжатие дают меньший размер файлов и меньше фрагментации, чем у B-деревьев; но компакция отбирает дисковые ресурсы у живых запросов — «на более высоких процентилях время ожидания заметно растёт». Ключевое различие (с. 115): в B-дереве каждый ключ встречается <b>только в одном месте</b>, в LSM — несколько копий. Поэтому B-деревья удобны для транзакционных блокировок диапазонов ключей. Вывод книги: «не существует быстрого и простого правила, какой тип подсистемы хранения лучше, — это приходится проверять опытным путём».",
+  "<b>OLTP vs OLAP (3.4, с. 135):</b> OLTP — пользовательские запросы по ключу, узкое место — <b>время перехода к нужной позиции на диске (seek)</b>; OLAP — «намного меньшее количество запросов, но каждый требует просмотра миллионов строк», узкое место — <b>пропускная способность диска</b>. Таблицы фактов — больше 100 столбцов, а типичный запрос трогает лишь 4–5 из них (в примере книги — 3 из >100, с. 127), отсюда колоночное хранение и схемы «звезда»/«снежинка».",
+  "<b>Кодирование и эволюция (гл. 4, с. 144):</b> старые и новые версии кода сосуществуют при rolling upgrade, поэтому нужны обе совместимости: <b>обратная</b> — новый код читает данные старого (обычно несложно), <b>прямая</b> — старый код читает данные нового (сложнее: старый должен игнорировать добавленные поля). Пример цены ошибки (4.3, с. 173): Akka по умолчанию использует Java-сериализацию без совместимости в обе стороны — лечится заменой на Protocol Buffers плагином."
+ ],
+ table:{h:["Структура (гл. 3)","Чтение","Запись","Когда брать / нюанс из книги"],rows:[
+  ["B-дерево","диапазоны, стабильный p99; ключ в одном месте","случайные записи дороже; фрагментация страниц","OLTP, PostgreSQL/MySQL; удобно для блокировок диапазонов (транзакции)"],
+  ["LSM-дерево / SS-таблицы","несколько копий ключа по сегментам; хвост страдает от компакции","очень быстрые последовательные записи; лучше сжимается","высокая запись, Cassandra/RocksDB; нужен мониторинг роста сегментов (с. 115)"],
+  ["Хеш-индекс","O(1) по ключу","быстро, пока в памяти","кеши, простые KV; нет диапазонов"],
+  ["Heap file + индексы-ссылки","индексы ссылаются на строки в heap","обновление большего значения → перенос строки и обновление всех индексов","кластеризованный индекс (InnoDB) хранит данные в самом индексе"],
+  ["Колоночное хранение","сканирование агрегатов; таблица фактов >100 столбцов, запросу нужны 3–5","дорого построчно","аналитика, warehouse; узкое место — пропускная способность, не seek"]
+ ]},
+ cards:[
+  {q:"SQL или NoSQL — как выбрать на интервью?",a:"От модели доступа: нужны join-ы, транзакции, инварианты → реляционная. Агрегаты «записал целиком — прочитал целиком», горизонтальный масштаб записи → документ/KV. Назовите запросы, а не моду.",trap:"Ловушка: «NoSQL масштабируется» без уточнения чем платите (consistency, joins, транзакции). Интервьюер докопается до целостности."},
+  {q:"B-tree и LSM-tree — какой компромисс при выборе индекса?",a:"LSM пишет быстрее (последовательно в журнал + сортированные сегменты), читает с усилиями (несколько сегментов + компакция); B-tree читает предсказуемее и поддерживает диапазоны, но платит случайными записями и фрагментацией.",trap:"Сравните усиление записи и чтения. Уточните долю обновлений, работу фильтров Блума и задержки при фоновой компакции. Итог проверьте на своей нагрузке."},
+  {q:"OLTP и OLAP на одной базе — можно?",a:"Можно, но аналитика начнёт сканами душить транзакции. Kleppmann (3.4): у OLTP узкое место — seek ко многим строкам по ключу при огромном числе запросов; у OLAP запросов мало, но каждый смотрит миллионы строк — узкое место пропускная способность диска. Стандартный ответ: реплика/CDC в warehouse, колоночное хранение, звёздная схема.",trap:"Ловушка: предложить «просто добавить индекс». Сканирующие агрегаты индексами не лечатся — нужна колоночная модель."},
+  {q:"B-дерево на 256 Тбайт: как такое возможно? (цифры гл. 3)",a:"Коэффициент ветвления B-дерева — обычно несколько сотен (500 в примере книги, с. 110). Глубина O(log n): 4 уровня страниц по 4 Кбайт с ветвлением 500 — до 256 Тбайт. Поэтому поиск по индексу — это 3–4 обращения к страницам, а не «миллион итераций».",trap:"Интервьюер может пойти глубже: вставка — в лист по диапазону, страница делится надвое на полупустые; сбалансированность гарантирует глубину — упомяните split как механизм роста."},
+  {q:"Почему LSM может испортить p99, хотя средний отклик отличный?",a:"Компакция (compaction) в фоне переписывает сегменты, чтобы убрать фрагментацию и устаревшие версии, и конкурирует за диск с живыми запросами (с. 114). На средних перцентилях это незаметно, на высоких — запрос ждёт завершения ресурсоёмкой операции уплотнения. Плюс если входящая запись обгоняет компакцию, сегменты растут, пока не кончится место, и чтение замедляется (с. 115).",trap:"Ответ «LSM быстрее, возьмём везде» без мониторинга сегментов и учёта хвостовых латентностей — слабая позиция; книга советует проверять выбор опытным путём под свою нагрузку."},
+  {q:"Прямая и обратная совместимость — не перепутайте (гл. 4)",a:"Обратная: новый код читает данные, записанные старым (обычно легко — новый код знает старый формат). Прямая: старый код читает данные, записанные новым (сложно — старый должен игнорировать неизвестные поля). При rolling upgrade обе версии живут одновременно (с. 144), поэтому поля только добавляем, типы не меняем, значения не переиспользуем с другим смыслом.",trap:"Пример из книги (с. 173): стандартная Java-сериализация Akka не даёт совместимости ни в одну сторону; плавающее обновление делается только заменой на Protobuf. Интервьюеру назовите именно это как антипример."},
+  {q:"Почему запрос к warehouse читает 3 столбца из сотни?",a:"Таблицы фактов — шире 100 столбцов и до триллионов строк, но типичный аналитический запрос обращается лишь к 4–5 столбцам (с. 127, пример 3.1: date_key, product_sk, quantity). Колоночное хранение читает только нужные столбцы и сжимает их; построчное в OLTP-БД тащило бы всю строку ради трёх полей.",trap:"Схемы «звезда» (факты + денормализированные измерения, удобна аналитикам) vs «снежинка» (измерения разбиты дальше, нормализованнее) — назовите обе и компромисс; OLTP-индексами аналитику не вылечить."},
+  {q:"JSON vs Protobuf vs Avro",a:"JSON — читаемость и гибкость, цена размера и отсутствия схемы; Protobuf — компактно и быстро, схема в коде; Avro — схема отдельно, хорош для потока (Kafka) и эволюции данных. Ключевое слово — совместимость при эволюции.",trap:"Интервьюер ждёт: «поля только добавляем, никогда не удаляем и не переименовываем бездумно; версионируем схему»."}
+ ]},
+{id:"distdata",n:"05",title:"Распределённые данные",src:"Kleppmann, гл. 5–9 · awesome: Distributed Systems",
+ theory:[
+  "<b>Репликация:</b> leader-follower (синхронная — надёжно, но медленнее; асинхронная — быстро, но лаг), multi-leader (конфликты), без лидера (кворум R+W&gt;N).",
+  "Лаг репликации ломает ожидания: <b>read-your-writes, монотонные чтения, согласованные префиксные чтения</b> — это гарантии сессий, их можно давать выборочно, а не всей системе.",
+  "<b>Секционирование (гл. 6).</b> Диапазоны сохраняют близкие ключи рядом. При монотонном росте ключа новые записи попадают в последнюю секцию. Хеширование распределяет разные ключи, но запрос по диапазону может затронуть все секции. Один популярный ключ останется горячим. Продумайте перенос секций между узлами при росте нагрузки.",
+  "<b>Изоляция транзакций (гл. 7).</b> При потере обновления две записи одного объекта затирают друг друга. При перекосе записи (write skew) транзакции читают одно условие и меняют разные строки, совместно нарушая инвариант. Фантом возникает, когда меняется множество строк, отвечающих предикату. Для сложных инвариантов рассмотрите сериализуемую изоляцию и повтор всей прерванной транзакции.",
+  "<b>Согласованность и консенсус (гл. 9).</b> Причинная согласованность сохраняет порядок зависимых событий. Линеаризуемость учитывает также порядок во времени для непересекающихся операций. Чтобы выдать уникальное имя, можно использовать атомарную условную вставку на одном узле. Для отказоустойчивого согласования порядка записей на нескольких узлах применяют Raft или Paxos. Двухфазная фиксация (2PC) решает задачу атомарного завершения распределённой транзакции и может заблокироваться при отказе координатора (с. 417).",
+  "<b>Проблемы распределённых систем (гл. 8):</b> определяющая черта — <b>частичные отказы</b>: пакет теряется/задерживается на произвольное время, узел «мёртв» лишь по таймауту (таймаут не отличает сбой узла от сбоя сети), процесс может замереть на GC-паузу и воскреснуть. Часы узлов рассинхронизированы даже с NTP; <b>часы истинного времени ≠ монотонные</b> — порядок событий по wall-clock устанавливать нельзя.",
+  "<b>Векторы версий (гл. 5, с. 230):</b> причинный контекст (causal context) в истории каждой реплики позволяет отличать обычную перезапись от конкурентной записи — «родственные значения» (siblings) нельзя терять молча, их надо объединять в приложении."
+ ],
+ table:{h:["Механизм","Гарантия","Цена"],rows:[
+  ["Синхронная репликация","подтверждённая запись есть на синхронной реплике","латентность записи, доступность"],
+  ["Асинхронная + read-your-writes","быстрая запись, свои записи видны","сложность сессий, лаг у других"],
+  ["Кворум R+W&gt;N","на фиксированном наборе из N реплик кворум чтения пересекается с кворумом записи","доступность при деградации, sloppy quorum"],
+  ["Serializable изоляция","нет аномалий записи","пропускная способность, конфликты"],
+  ["Шардинг по хешу","распределение ключей при хорошем хеше","нет дешёвых диапазонов и вторичных индексов"]
+ ]},
+ cards:[
+  {q:"Как обеспечить read-your-writes при асинхронной репликации?",a:"Чтения сессии — с лидера (или ждать, пока реплика не догонит версию записи). Плюс монотонные чтения (не идти на отстающую реплику) и префиксная согласованность для причинно-связанных данных.",trap:"Ловушка: «просто читать с реплик» — пользователь сохранил профиль и тут же видит старое. Интервьюер это и проверяет."},
+  {q:"Как влияют случайный UUID и монотонный ID на шардинг по диапазонам?",a:"Монотонный ключ даёт горячую секцию (все свежие записи в одном диапазоне) и удобные диапазоны; UUID/хеш размазывает равномерно, но ломает range-запросы и локальность по времени. Компромиссы: префикс с номером шарда + монотонная середина, или хеширование ключа, если обход по диапазонам не нужен. Snowflake сохраняет временной префикс и сам по себе проблему не решает.",trap:"Спросят про «горячие точки» celebrity-аккаунта: ключ — не единственная горячесть, ещё и «горячий ключ» профиля. Лечится кешем и read-replica специализацией."},
+  {q:"Что такое write-skew и чем лечить?",a:"Два параллельных транзакционных чтения «статус ок» → оба пишут нарушение инварианта (например, два дежурных снимаются одновременно). Лечится сериализуемой изоляцией, материализация конфликтов или явными блокировками/уникальными ограничениями, а не «проверкой в коде» (race).",trap:"Ключевая фраза: проверки «прочитал-проверил-написал» без изоляции — не защита от гонок. Интервьюер ждёт именно это."},
+  {q:"Когда допустима согласованность в конечном счёте (eventual consistency)?",a:"Рассматривайте конкретную операцию. Лента, счётчик лайков или витрина магазина могут отставать. При продаже последнего товара нужно атомарно проверить и изменить остаток. Даже в одной системе допустимые гарантии у разных путей различаются.",trap:"Сходимость реплик после прекращения изменений не обещает конкретного срока доставки. Как обнаружить, что поиск отстаёт дольше допустимого?"},
+  {q:"CAP-теорема: как рассказывать правильно?",a:"При сетевом разделении (partition) выбираем между доступностью и консистентностью для конкретной операции. Это не «купи 2 из 3». Здесь C означает линеаризуемость, A требует ответа от каждого исправного узла при запросе к нему. По PACELC даже без разделения есть trade-off latency vs consistency.",trap:"Если скажете «CAP: выбери 2 из 3» — это устаревшая трактовка; разделение сети — не выбор, оно случается само."},
+  {q:"Что такое частичный отказ и почему таймаут его не лечит? (Kleppmann, гл. 8)",a:"Частичный отказ: один узел недоступен/замолчал, а система в целом жива, — и неизвестно, упал узел, легла сеть или процесс завис на GC. Большинство систем судит о доступности по таймауту, но таймаут не различает эти случаи: можно ложно объявить живой узел мёртвым → ошибочно выбрать второго лидера. Отсюда: идемпотентные операции, fencing-токены, кворум.",trap:"Интервьюер: «узел не ответил — он упал?» Правильный ответ: «не знаю; ответ мог потеряться». Именно поэтому запросы делаем идемпотентными."},
+  {q:"Когда нужна линеаризуемость, а когда достаточно причинной согласованности?",a:"Линеаризуемая операция выглядит мгновенной между вызовом и ответом. После подтверждения записи следующее чтение видит её или более новую версию. Для брони подходит линеаризуемая условная запись «занять, если свободно». В обсуждении важнее показать вопрос раньше ответа, сохранив причинный порядок. Параллельные реплики дискуссии могут прийти в разном порядке.",trap:"Два отдельных линеаризуемых вызова «прочитать» и «записать» оставляют окно гонки. Как сделать проверку и запись одной операцией?"},
+  {q:"Можно ли упорядочивать события по timestamp с разных серверов?",a:"Нет надёжно: часы истинного времени скачут (NTP-коррекции, дрейф), интервал погрешности неизвестен; монотонные часы меряют интервалы внутри узла, но не согласуют узлы между собой. Для порядка: логические часы (Лампорта), векторные часы/векторы версий, или порядковый номер от лидера/консенсуса.",trap:"Ловушка: «last-write-wins по timestamp» при рассинхроне часов теряет свежие записи. Если называете LWW — добавьте, где это допустимо (кеш с допустимой потерей отдельных обновлений), а где нет."},
+  {q:"Как вектор версий помогает обнаружить конфликт записей?",a:"Вектор содержит счётчики обновлений по участникам. Если один вектор не меньше другого по всем компонентам и больше хотя бы по одной, он описывает более позднюю версию. Векторы (3, 1) и (2, 2) несравнимы, значит, обновления конкурентны.",trap:"Обнаружить конфликт и разрешить его — разные задачи. Как объединить две версии корзины, если товар параллельно добавили и удалили?"}
+ ]},
+{id:"derived",n:"06",title:"Производные данные: batch и stream",src:"Kleppmann, гл. 10–12 · awesome: Distributed Systems / Messaging",
+ theory:[
+  "<b>Пакетная обработка (гл. 10, резюме 10.4, с. 494):</b> философия Unix — входные данные неизменяемы, выходные служат входом для другой (пока неизвестной) программы, «небольшие инструменты делают что-то одно». MapReduce переносит это на тысячи машин: стандартный интерфейс соединения этапов — уже не файлы и пайпы, а <b>распределённая файловая система</b> (HDFS). Две задачи batch-систем: <b>секционирование/сортировка</b> (все записи с одним ключом — в одной секции) и …",
+  "<b>…совместимость с прерываниями:</b> системы рассчитаны на частые неожиданные отмены задач не потому, что железо ненадёжно. В Google вероятность, что часовую MapReduce-задачу прервут ради более приоритетной работы, ≈5% — более чем на порядок выше вероятности аппаратного сбоя; для задачи из 100 операций по 10 минут шанс хотя бы одного прерывания — более 50% (с. 482).",
+  "<b>Потоковая обработка (гл. 11, с. 551–552).</b> Процессор непрерывно обновляет результат по мере поступления событий. В классической очереди задач брокер удаляет сообщение после подтверждения обработки. В журнале Kafka чтение не удаляет запись. Каждая группа потребителей хранит свою позицию, а порядок задан внутри партиции. Возможность повторного чтения зависит от политики хранения.",
+  "<b>Время событий vs время обработки:</b> главная трудность 11.3 — определить временные интервалы: событие может прийти поздно, уже после закрытия окна (пример книги: клик по результату поиска может обогнать в сети само событие поиска; окно объединения — час, с. 544). Три вида объединений: поток–поток, поток–таблица (обогащение), таблица–таблица.",
+  "<b>Изменения БД как поток (11.2).</b> CDC передаёт зафиксированные изменения в производные системы. Для полной проекции нужны согласованный снимок и изменения с известной позиции либо журнал с последним состоянием каждого ключа, включая сведения об удалении. Поиск, кеши и аналитика могут отставать, поэтому измеряйте задержку и сверяйте данные."
+ ],
+ table:{h:["Подход","Задержка результата","Сложность / суть по Kleppmann"],rows:[
+  ["Unix-конвейер (10.1)","секунды, одна машина","неизменяемый вход, этапы можно перезапускать по отдельности; потолок — одна машина"],
+  ["MapReduce batch (10.2)","минуты–часы","HDFS материализует промежуточные состояния; сортировка группирует по ключу; рассчитан на прерывания"],
+  ["Ночной batch","часы","проще: идемпотентный полный пересчёт"],
+  ["AMQP-очередь (11.1)","секунды","ack → сообщение удалено; порядок и перечитывание не гарантируются"],
+  ["Журнальный поток / Kafka (11.1)","секунды–минуты","offset у потребителя, replay с начала, параллелизм через партиции"],
+  ["CDC + материализованное представление","почти realtime","порядок, дедупликация, начальный снимок, контроль лага"],
+  ["Event sourcing","realtime при правильных проекциях","отладка, версионирование событий, GDPR"]
+ ]},
+ cards:[
+  {q:"Batch vs Stream для отчёта по продажам?",a:"Batch — просто и дёшево, но результат устаревает к моменту готовности. Stream — актуальность ценой окон, watermark-ов и ровно-once обработки вызовов. На интервью: начать с batch, усложнять по требованию свежести.",trap:"Ловушка: «stream всегда лучше». При SA — спросят про поздние события и пересчёт окон: «а если событие пришло на час позже?»"},
+  {q:"Что такое CDC и зачем он в архитектуре?",a:"Change Data Capture подхватывает изменения в БД (лог транзакций) и публикует потоком событий. Даёт производные представления (поиск, аналитика, кеши) без двойной записи в приложении и без поллинга.",trap:"Риск CDC: порядок и атомарность изменения нескольких таблиц; консьюмер обязан быть идемпотентным."},
+  {q:"Event sourcing: когда да, когда нет?",a:"Да, когда аудит и временная машина — требование (финансы, история состояний). Нет, когда нужна просто текущая проекция: event sourcing усложняет запросы, удаление данных (право на забвение) и эволюцию схем событий.",trap:"Интервьюер спросит про «текущее состояние заказа» — это проекция; покажите, что понимаете разницу event log vs snapshot."},
+  {q:"AMQP/JMS или журнальный брокер (Kafka)? (11.1, 11.4)",a:"AMQP: отправил → потребитель обработал → ack → сообщение удалено. Хорошо для очередей задач, где порядок неважен и перечитать старое не нужно. Журнальный: порядок гарантируется внутри партиции, потребитель читает по offset и может вернуться назад — нужен для потоковой обработки, CDC и replay при сбое.",trap:"Классическая ошибка: очередь задач вместо журнала, а потом «нам нужно переиграть события за месяц» — нечего, сообщения удалены после ack."},
+  {q:"Event time vs processing time и поздние события",a:"Время обработки — когда событие дошло до процессора (сетевая задержка может инвертировать порядок!). Время события — когда оно произошло. Оконные агрегаты считаются по event time с watermark-ом «полноты», но событие, пришедшее после закрытия окна, либо отбрасывается, либо требует пересчёта — это явный компромисс полноты и латентности.",trap:"Kleppmann (11.3, с. 544): клик может прийти раньше события поиска из-за задержек сети; окно объединения «поиск→клик за час» — проектное решение, а не техническая деталь."},
+  {q:"Объединение поток—поток: как посчитать CTR поиска?",a:"Нужны ОБА события — и запрос, и клик (если встраивать результат в клик, пропадут запросы без клика и занизишь базу CTR). Процессор держит состояние: события за последний час по session_id; при приходе любого события проверяет индекс парного; по истечении окна без клика генерирует событие «не выбрано».",trap:"Ловушка: «просто дозаписать search_id в событие клика» — книга специально предупреждает, что так измеряется не качество поиска, а только клики."},
+  {q:"Какие отказы учитывает MapReduce?",a:"И выход узла из строя, и вытеснение низкоприоритетной работы. В примере Google (с. 482) примерно 5% часовых задач могли прерваться из-за более приоритетных работ. Повтор части вычислений позволяет сохранить результаты остальных задач.",trap:"Промежуточный результат map может храниться на локальном диске. При потере узла придётся повторить соответствующие map-задачи. Продумайте поведение внешних эффектов при повторе."},
+  {q:"Как восстановить состояние потокового процессора после отказа?",a:"Для короткого окна можно перечитать входные события. Для большого состояния удобнее сохранять контрольную точку вместе с позицией в журнале, восстановить её и повторить обработку с этой позиции. Сравните время восстановления и стоимость хранения снимков.",trap:"Повтор событий может повторить внешние эффекты. Как исключите второе уведомление или списание?"}
+ ]},
+{id:"integration",n:"07",title:"Интеграция, владение данными, саги",src:"Современный подход, гл. 8–15 · awesome: Cloud Patterns (Outbox, Inbox, Saga)",
+ theory:[
+  "<b>Владение данными (гл. 9, с. 288):</b> эмпирическое правило книги — «таблицей владеет сервис, выполняющий операции записи в неё». Правило Даны из кейса Sysops Squad: нормально, когда несколько сервисов подключены к одной схеме БД, но <b>недопустимо, когда сервис подключается к нескольким базам данных или схемам</b>. Пример: таблица профилей экспертов принадлежит сервису поддержки (он пишет), а сервис назначения только читает — ему нужна реплицированная копия/доступ, а не прямое подключение к чужой БД (гл. 10).",
+  "<b>Сага — куб из трёх сил (гл. 12):</b> взаимодействия (синхронные/асинхронные) × согласованность (атомарная/потенциальная) × координация (оркестрация/хореография) = 8 паттернов с литературными именами (таблица ниже). Сага в определении Ричардсона (с. 365–366): последовательность локальных транзакций, каждое обновление публикует событие, при неудаче — серия компенсирующих обновлений; понятие — с конференции ACM 1987 года, когда ограничивали область блокировок в БД.",
+  "<b>Outbox/Inbox:</b> событие пишется в ту же транзакцию, что и данные (outbox), ретранслятор публикует его; консьюмер дедуплицирует по id (inbox). При повторной доставке эффект в БД будет однократным, если проверка идентификатора и запись результата атомарны. Для внешнего вызова потребуются отдельные гарантии.",
+  "<b>Повторное использование (гл. 8):</b> три пути — репликация кода, разделяемая библиотека, общий сервис — спор в книге: авторизация как DLL против общего сервиса. Выбор зависит от частоты изменений и риска: библиотека связывает версиями всех потребителей, общий сервис — это ещё один квант с сетевой связанностью.",
+  "<b>Контракты (гл. 13, с. 410):</b> сначала тип контракта — строгий или свободный, — и только потом реализация: «gRPC — это реализация, а не архитектура». Тип контракта определяется пересечением тех же трёх сил взаимодействия, согласованности и координации (рис. 13.1)."
+ ],
+ table:{h:["Паттерн саги (гл. 12)","Код: синхр./асинхр. · атомарн./потенц. · оркестр./хореогр.","Компромисс из книги"],rows:[
+  ["Эпическая (Epic, сао)","синхронные · атомарная · оркестрация","имитирует монолит, понятное владение процессом; но чрезвычайно высокая связанность во всех измерениях, проблемы масштаба (с. 371–372)"],
+  ["Переписка (Phone Tag, сах)","синхронные · атомарная · хореография","без посредника ошибки обрабатываются намного медленнее; сложность растёт линейно с семантикой процесса (с. 375–376)"],
+  ["Сказка (Fairy Tale, спо)","синхронные · потенциальная · оркестрация","отказ от атомарности ради простоты оркестрации"],
+  ["Путешествие во времени (Time Travel, спх)","синхронные · потенциальная · хореография","переходный этап к более масштабируемым вариантам (с. 383)"],
+  ["Фантастика (Fantasy Fiction, аао)","асинхронные · атомарная · оркестрация","незаслуженная популярность; очень узкий круг применения — книга советует вместо неё Параллельную (с. 385–386)"],
+  ["Параллельная (Parallel, апо)","асинхронные · потенциальная · оркестрация","меняет атомарность на потенциальную и потому намного удобнее при асинхронности (с. 386)"],
+  ["Ужасы (Horror Story, аах)","асинхронные · атомарная · хореография","худшая комбинация: строжайшая атомарность с двумя самыми слабыми аспектами связанности; нет посредника (с. 386–388)"],
+  ["Антология (Anthology, апх)","асинхронные · потенциальная · хореография","вариант без целостной транзакционности — книга советует его вместо Ужасов (с. 388)"]
+ ]},
+ cards:[
+  {q:"Как сделать платёж через два сервиса без распределённой транзакции?",a:"Сага: создать заказ → зарезервировать средства → подтвердить заказ и завершить расчёт; каждая локальная транзакция идемпотентна (ключ идемпотентности), при отказе — компенсирующие операции в обратном порядке. Плюс outbox для надёжной публикации событий.",trap:"Интервьюер: «а если компенсация тоже упала?» — ответ: персистентное состояние саги, ретраи, ручной разбор в админке, алерты. Компенсация — не отмена магии."},
+  {q:"Чем choreography отличается от orchestration?",a:"Choreography: сервисы слушают события друг друга, жёсткого центра нет — гибко, но поток сложно отследить. Orchestration: координатор ведёт процесс явно — видна картина, но координатор — ответственность за доступность.",trap:"Спросят про «сага зависла»: в choreography — сложнее выяснить, у кого застряло; в orchestration состояние процесса в одной БД."},
+  {q:"Что такое идемпотентность и где её требовать?",a:"Повторный запрос не создаёт второго эффекта: ключ идемпотентности от клиента, дедупликация по нему на сервере, уникальные ограничения в БД как последний рубеж. Требовать везде, где есть деньги, заказы, сообщения наружу.",trap:"Ловушка: «мы будем делать exactly-once доставку». Сеть это не даёт; даём effectively-once = at-least-once + идемпотентность."},
+  {q:"Кто владеет данными при «общей» таблице пользователей?",a:"Один владелец (identity-сервис), остальные получают копию через события/API и не пишут в чужую БД. Общий доступ на запись к одной схеме — первый признак распределённого монолита.",trap:"Интервьюер ждёт фразы про bounded context и anti-corruption layer на стыке чужих моделей."},
+  {q:"Кто владеет таблицей профилей экспертов из кейса Sysops Squad?",a:"Сервис поддержки пользователей: он пишет (обновляет навыки, добавляет экспертов). Сервис назначения только читает — по правилу «владеет пишущий». Но читает он постоянно, и удалённые вызовы на каждый запрос недопустимы (гл. 10) — решение: реплицированная копия данных у читателя через события/CDC, а не прямое подключение сервиса назначения к чужой БД.",trap:"Правило Даны (с. 288): несколько сервисов на одну схему — нормально; один сервис, подключённый к нескольким БД/схемам, — недопустимо. Это локальное ограничение команды в примере. Обсудите его применимость к своей задаче."},
+  {q:"Из каких трёх измерений складываются 8 паттернов саг?",a:"Взаимодействия (синхронные/асинхронные) × согласованность (атомарная/потенциальная) × координация (оркестрация/хореография). Коды в книге: первая буква — синхр./асинхр., вторая — атомарная/потенциальная, третья — оркестрация/хореография. Эпическая (сао) сочетает синхронность, атомарность и оркестрацию. Антология (апх) сочетает асинхронность, согласованность в конечном счёте и хореографию.",trap:"Logan (гл. 11, с. 342): «никогда не говори никогда» об архитектуре — хореография не «всегда лучше», она просто самая слабая связанность; выбор — по трём силам под конкретный процесс."},
+  {q:"Почему «Ужасы» — худший паттерн саги?",a:"Атомарная согласованность требует строгого контроля, но асинхронные взаимодействия и хореография — самые слабые формы связанности, и посредника, который управлял бы согласованностью, в этой комбинации нет (с. 386–388). Получается транзакционность без координатора: компенсации никто некому инициировать надёжно. Книга советует вместо Ужасов Антологию (без претензии на целостную транзакционность).",trap:"Типичный путь к Ужасам (с. 389): начали с Эпической, заметили низкую производительность из-за синхронности и «улучшили» асинхронностью и хореографией, не отказавшись от атомарности. На интервью назовите этот путь явно — он узнаваем."},
+  {q:"Строгий или свободный контракт — как выбирать?",a:"Сначала тип контракта, потом технология: «gRPC — реализация, а не архитектура» (гл. 13, с. 410). Строгий контракт (жёсткая схема, версионирование, consumer-driven тесты) — когда нужны гарантии и много потребителей; свободный (события, толерантность к полям) — когда нужна эволюция и слабая связанность. Выбор зависит от пересечения сил взаимодействия, согласованности и координации.",trap:"Ловушка: спорить про gRPC vs REST до фиксации типа контракта. Интервьюер ждёт порядок: силы → тип контракта → реализация по функциям пригодности."}
+ ]},
+{id:"patterns",n:"08",title:"Паттерны устойчивости и платформа",src:"awesome-software-architecture: Distributed Systems, Cloud Platforms, DevOps",
+ theory:[
+  "Устойчивость строится паттернами: <b>circuit breaker</b> (отрезать падающий downstream), <b>bulkhead</b> (изоляция пулов), <b>backpressure</b> (давление вверх по цепочке), <b>timeout + retry с бэкоффом и джиттером</b>, <b>rate limiting</b>.",
+  "<b>API Gateway / BFF:</b> одна точка входа, авторизация, лимиты; BFF — отдельный фасад под мобильный/веб-клиент, чтобы не тащить лишнее в общий API.",
+  "<b>Наблюдаемость:</b> логи, метрики, трейсы; health/readiness пробы; slow queries и p99 дашборды. Без наблюдаемости распределённая система — чёрный ящик.",
+  "<b>Платформа:</b> контейнеры, оркестрация (Kubernetes), CI/CD, GitOps, service mesh — интервьюеру достаточно понимать, какую боль каждый слой снимает и что добавляет по эксплуатации.",
+  "<b>Откуда брать глубину (awesome — каталог ссылок, не проза):</b> bulkhead — AKF Partners «Microsystem Bulkhead Pattern: Dos and Don'ts»; backpressure — Martin Thompson, Mechanical Sympathy (2012) «Applying Back Pressure When Overloaded» и кейс PayPal на Akka Streams + Kafka; Kafka — Uber «Building Reliable Reprocessing and Dead Letter Queues» и New Relic «Effective Strategies for Kafka Topic Partitioning»; BFF — паттерн Сэма Ньюмена (samnewman.io) и Microsoft Azure Architecture. На интервью достаточно назвать паттерн, механизм и этот источник одной фразой."
+ ],
+ table:{h:["Паттерн","Какую боль снимает","Ловушка"],rows:[
+  ["Circuit breaker","каскадные отказы, забитые очереди","без полуоткрытого состояния и метрик — слепой"],
+  ["Bulkhead","один плохой downstream кладёт все потоки","пулы без лимитов не работают"],
+  ["Backpressure","очередь растёт без предела → OOM","нужен семафор/квоты на входе"],
+  ["Retry + jitter","транзиентные сбои сети","ретраи усиливают шторм, если без лимита попыток"],
+  ["Rate limiting","abuse, шумный сосед","лимит — на уровне пользователя, а не только IP"],
+  ["Kafka-партиционирование","порядок внутри партиции, параллелизм консьюмеров","ключ партиционирования — главный проектный выбор: горячие партиции ≠ порядок не нужен"],
+  ["BFF (Sam Newman)","каждый клиент (web/mobile) получает свой фасад и payload","умножение сервисов и дублирование auth; оправдан, когда клиенты сильно расходятся"],
+  ["Outbox (at-least-once)","надёжная публикация события из той же транзакции, что и данные","дубли неизбежны: идемпотентный консьюмер обязателен (exactly-once в сети не существует)"]
+ ]},
+ cards:[
+  {q:"Сервис лёг под нагрузкой внешнего API. Ваши действия по слоям?",a:"Таймауты и circuit breaker, чтобы не висеть; bulkhead-пулы, чтобы не утянуть остальные маршруты; кеш и деградация (stale-данные лучше ошибки); backpressure и очередь с лимитом; ретраи с бэкоффом и джиттером, а не лавиной.",trap:"Интервьюер проверяет слои: «ретраи без circuit breaker» при падающем downstream создаёт retry storm и добивает всё."},
+  {q:"Gateway vs прямая публикация сервисов?",a:"Gateway: единая точка authN/authZ, лимиты, TLS termination, маршрутизация версий. Цена: лишняя точка отказа и латентность; смягчается репликацией и малой логикой внутри. BFF — когда у клиентов сильно разные потребности в данных.",trap:"Gateway, который делает бизнес-логику, — антипаттерн: он становится монолитом и bottleneck-ом."},
+  {q:"Как продебажить «стало медленно» в распределённой системе?",a:"Трейсы (distributed tracing с correlation-id), метрики по сервисам (p50/p99, ошибки, насыщение), корреляция с деплоями и внешними зависимостями. Сначала локализовать слой: сеть, БД, downstream или GC.",trap:"Без трейсинга ответ «посмотрим логи» будет оценён как слабый — интервьюер ждёт именно распределённый след запроса."},
+  {q:"Backpressure, rate limiting и circuit breaker — в чём разница?",a:"Backpressure — сигнал вверх по цепочке «я перегружен, тормози» (Martin Thompson, Mechanical Sympathy 2012): производитель останавливается, а не копит очередь до OOM. Rate limiting — отбрасывать лишнее на входе по квоте (load shedding). Circuit breaker — перестать ходить в уже падающий downstream и отвечать ошибкой/кешем быстро. Три разных места отказа: источник, вход, вызов наружу.",trap:"Ловушка: «увеличим очередь» как ответ на перегрузку. Неограниченная очередь — это отложенный OOM и рост латентности; правильно назвать семафор/квоту и политику сброса."},
+  {q:"Как выбрать партиционирование Kafka-топика?",a:"Порядок гарантируется только внутри партиции, поэтому ключ партиционирования = то, по чему нужен порядок (например, order_id). Число партиций задаёт потолок параллелизма консьюмеров и хранимого порядка; слишком мало — hot partition и недоиспользованная пропускная способность, слишком много — overhead и сложная ребалансировка. Это ровно «Effective Strategies for Kafka Topic Partitioning» (New Relic) из каталога.",trap:"Спросят про перебалансировку при добавлении консьюмеров: старые партиции не перераспределяются автоматически «красиво» — назовите consumer groups и что порядок между партициями не гарантируется в принципе."},
+  {q:"BFF против одного API Gateway — когда оправдан отдельный фасад?",a:"Gateway один на всех: auth, лимиты, маршрутизация. BFF — отдельный backend под каждый клиент (web, mobile, TV), потому что у них разные payload-ы и паттерны нагрузки; канонический источник — Сэм Ньюмен (samnewman.io/patterns/bff) и Microsoft Azure BFF pattern из каталога. Цена: N сервисов вместо одного, дублирование auth и логики композиции.",trap:"BFF ради «моды» при одном клиенте — оверинжиниринг: интервьюер спросит, что даст второй фасад, и если нечего ответить — берите Gateway."},
+  {q:"Какие реальные масштабы приводить как якоря на интервью?",a:"Из каталога scaling: WhatsApp — 50 млрд сообщений в день при 32 инженерах; Disney+ Hotstar — 25 млн одновременных зрителей; Discord хранит триллионы сообщений; Instagram — шардинг и генерация ID. Цифры нужны не ради похвалы компаниям, а как метки: «вот порядок нагрузки, где такие решения уже заработали».",trap:"Ловушка неймдроппинга: назвать WhatsApp без механизма (Erlang, шардинг по чатам, малое число серверов на соединение) — интервьюер переспросит «а что именно там сработало?» и цифра обернётся против вас."}
+ ]},
+{id:"adr",n:"09",title:"Решения, ADR и коммуникация",src:"Фундаментальный подход, гл. 19–24 · architecture-decision-record (Nygard, MADR)",
+ theory:[
+  "<b>Шаблон Найгарда</b> (репозиторий ADR, дословно): Title → Status (proposed/accepted/rejected/deprecated/superseded) → Context («какая проблема мотивирует решение») → Decision → Consequences («что станет легче или труднее делать из-за этого изменения»). Файлами управляет adr-tools Никласа Прайса.",
+  "<b>MADR:</b> Status + Deciders + Date в шапке, дальше Decision Drivers (что давит на выбор), Considered Options, Decision Outcome («Chosen option …, because …»), положительные/отрицательные последствия и — ключевое — <b>Pros and Cons по каждой альтернативе</b> в формате «Good, because… / Bad, because…». Именно эта структура — сильнейший каркас ответа на интервью; наш конструктор ADR слева собран по MADR.",
+  "<b>Когда ADR нужен</b> (skill из репозитория): решение архитектурно значимо (структура, внешние интерфейсы, качества, дорого/рискованно отменять), нужно тем, кто не был в комнате, или были настоящие компромиссы. Не нужен — для крошечных, локальных, уже покрытых политикой или временных POC-решений. Имя файла — глагол в настоящем времени: `choose-database.md`, строчными через дефис; при нумерации — `0007-choose-database.md`. Каталог — `adr/` или `decisions/` (второе слово мягче и приглашает к нему не только архитекторов).",
+  "<b>Антипаттерны архитектурных решений (гл. 19, с. 327–329)</b> по Эндрю Кенигу «кажется хорошей идеей, а приносит неприятности»: Covering Your Assets (излишняя перестраховка) → Groundhog Day (день сурка) → Email-Driven Architecture (архитектура, управляемая имейлами). Книга предупреждает: они стоят цепочкой — избежал один, попал в следующий.",
+  "<b>Репрезентативная согласованность (гл. 21, с. 366–368):</b> «всегда показывать взаимосвязь между частями архитектуры» — сначала общая топология, затем деталь в её контексте; деталь без указания места в целом запутывает зрителей. Пример книги: взаимоотношения плагинов Silicon Sandwiches показывают после общей топологии."
+ ],
+ table:{h:["Шаблон (репозиторий ADR)","Когда брать","Плюс/минус"],rows:[
+  ["Nygard","по умолчанию, большинство команд (skill репозитория)","5 минут: Title/Status/Context/Decision/Consequences; минус — альтернативы не формализованы"],
+  ["MADR","ключевые решения, интервью-подготовка","Decision Drivers + Pros/Cons каждой опции («Good/Bad, because»); чуть длиннее"],
+  ["arc42 / Tyree & Akerman / EdgeX","большие системы, аудит, корпоративные стандарты","полнота ценой объёма"],
+  ["Alexandrian / Planguage / Business Case / ITD","повторяющиеся решения, приоритизация, оценка бизнеса","специализация шаблона под тип решения"],
+  ["Y-statements (Олаф Циммерман)","одна строка для выдачи","максимум краткости; минус — нет последствий"]
+ ]},
+ cards:[
+  {q:"Что должно быть в хорошем ADR?",a:"Контекст с ограничениями и цифрами, решение одним абзацем, рассмотренные альтернативы и почему не они, последствия (+/−), статус и дата. Хороший ADR читается за 2 минуты и через год отвечает «почему мы так сделали».",trap:"ADR «мы выбрали PostgreSQL» без контекста и альтернатив бесполезен — это запись факта, а не решения."},
+  {q:"Когда ADR не нужен?",a:"Когда решение обратимо дёшево и локально (выбор библиотеки утилиты внутри модуля). ADR — для дорогих в отмене и влияющих на других решений: БД, стиль, протокол, границы сервисов.",trap:"Интервьюер может спросить про «двусторонние двери» (обратимость решений Безоса) — упомяните цену отмены как критерий."},
+  {q:"Как презентовать архитектуру за 1 слайд?",a:"Контекст → диаграмма → 3 ключевых решения с компромиссами → риски и митигации → критерии успеха. Начните с контекста и требований, а не с ящиков диаграммы.",trap:"Ловушка: ~40 блоков на слайде. Диаграмма — карта для разговора, детали — в приложениях и ADR."},
+  {q:"Решение оказалось ошибочным. Что делает архитектор?",a:"Фиксирует новый ADR (superseded), мигрирует по плану (strangler fig при необходимости), не правит историю задним числом. Плюс постмортем без обвинений: что в исходных данных было не так.",trap:"«Перепишем всё» — красный флаг. Интервьюер ждёт эволюции и плана миграции, а не героизма."},
+  {q:"Структура ADR по MADR — перечислите разделы по памяти",a:"Шапка: Status, Deciders, Date. Technical Story (опционально). Context and Problem Statement → Decision Drivers → Considered Options → Decision Outcome («Chosen option …, because …») → Positive/Negative Consequences → Pros and Cons of the Options (у каждой: «Good, because…»/«Bad, because…») → Links. Это дословный скелет шаблона из репозитория.",trap:"На интервью MADR-структура = готовый план рассказа: драйверы → опции → выбор с обоснованием → цена. Даже без записи ADR этот порядок ответа звучит профессионально."},
+  {q:"Назовите три антипаттерна принятия архитектурных решений",a:"Covering Your Assets (излишняя перестраховка), Groundhog Day (день сурка), Email-Driven Architecture (архитектура, управляемая имейлами) — гл. 19, с. 328–329. Книга подчёркивает цепочку: обходишь один — попадаешь в следующий; удачное решение требует преодолеть все три.",trap:"Антипаттерн по Кенигу — «кажется хорошей идеей в начале, но в итоге приносит неприятности» и повторяющийся процесс с отрицательным результатом. Определение Кенига процитируйте — интервьюер может его не знать, а вы покажетесь начитанным."},
+  {q:"Что такое репрезентативная согласованность на диаграмме?",a:"Принцип (гл. 21, с. 367): всегда показывать взаимосвязь частей с целым — сначала общая топология, потом деталь в контексте. Нельзя показывать фрагмент (например, взаимоотношения плагинов ядра), не указав его место в общей архитектуре, — зрители запутаются.",trap:"Практически на интервью: рисуйте сначала контур системы и границы, потом углубляйтесь. Деталь без контекста — самая частая причина «я не понял вашу диаграмму»."},
+  {q:"Разберите пример ADR из репозитория: выбор базы данных",a:"Пример choosing-a-database-technology: Status=Accepted, Context перечисляет три типа БД (реляционная — строгая целостность и транзакции; документная — гибкость и горизонтальный шардинг; событийная — аудит), Decision — документная БД, Rationale нумерованными пунктами 1–4 (гибкая модель, шардинг/репликация, быстрые запросы, транзакции не нужны), Consequences — инвестиции в обучение технологии. Это почти MADR, но без формальных Pros/Cons по опциям.",trap:"Упражнение на интервью: попросят «покажите ADR на ваше решение» — принесите именно такую структуру с цифрами в Context и Drivers; пример из репозитория — хороший эталон длины (1 экран)."}
+ ]}];
+
+/* ================= ИСТОЧНИКИ И ЗАДАНИЯ ================= */
+const books={
+ ddia:["Высоконагруженные приложения","Мартин Клеппман","kleppman_m_vysokonagruzhennye_prilozheniya_programmirovanie.pdf"],
+ base:["Фундаментальный подход к программной архитектуре","Марк Ричардс, Нил Форд","Фундаментальный подход к программной архитектуре.pdf"],
+ hard:["Современный подход к программной архитектуре","Нил Форд, Марк Ричардс, Прамод Садаладж, Жамак Дехгани","Современный_подход.pdf"]
+};
+const awesome="https://github.com/mehdihadeli/awesome-software-architecture";
+const adrRepo="https://github.com/architecture-decision-record/architecture-decision-record";
+const patterns="cloud-platforms/cloud-patterns/";
+const refs={
+ mind:[["base",95,"Выбор свойств"],["base",115,"Функции пригодности"],["ddia",40,"Процентили"],["hard",448,"Компромиссы"]],
+ modularity:[["hard",51,"Архитектурный квант"],["hard",105,"Декомпозиция"],["hard",221,"Гранулярность"]],
+ styles:[["base",155,"Стили"],["base",219,"Событийная архитектура"],["base",313,"Выбор стиля"],["awesome","software-architecture/architecture-patterns/cqrs.md","CQRS"]],
+ datastorage:[["ddia",53,"Модели данных"],["ddia",114,"B-tree и LSM"],["ddia",144,"Совместимость"],["ddia",246,"Индексы"]],
+ distdata:[["ddia",218,"Кворумы"],["ddia",246,"Горячие ключи"],["ddia",291,"Конкурентные записи"],["ddia",356,"Fencing"],["ddia",385,"Линеаризуемость"],["ddia",417,"2PC"]],
+ derived:[["ddia",36,"Новостная лента"],["ddia",449,"Пакетная обработка"],["ddia",519,"Базы данных и потоки"],["ddia",523,"Снимок и журнал"],["awesome","distributed-systems/messaging/kafka.md","Kafka"]],
+ integration:[["hard",288,"Владение данными"],["hard",342,"Рабочие процессы"],["hard",366,"Саги"],["hard",410,"Контракты"],["awesome",patterns+"outbox-pattern.md","Outbox"],["awesome",patterns+"inbox-pattern.md","Inbox"]],
+ patterns:[["awesome","distributed-systems/back-pressure.md","Backpressure"],["awesome","distributed-systems/microservices/resiliency/idempotency.md","Идемпотентность"],["awesome",patterns+"circuit-breaker.md","Circuit breaker"],["awesome","distributed-systems/scaling.md","Масштабирование"]],
+ adr:[["base",327,"Решения"],["base",367,"Диаграммы"],["adr","templates/decision-record-template-by-michael-nygard","Nygard"],["adr","templates/decision-record-template-of-the-madr-project","MADR"],["adr","examples/choosing-a-database-technology","Пример выбора БД"]]
+};
+const topicNames={
+ mind:"Мышление архитектора",modularity:"Модульность",styles:"Стили архитектуры",
+ datastorage:"Хранение данных",distdata:"Распределённые данные",derived:"Потоки и обработка",
+ integration:"Интеграция и саги",patterns:"Устойчивость",adr:"Решения и ADR"
+};
+// Добавляем в конец темы, чтобы сохранить ключи изученных карточек из archTrainerV1.
+const extras={
+ mind:[
+  ["Страница ждёт 100 параллельных ответов. У каждого 1% запросов медленнее 200 мс. Какая доля страниц выйдет за 200 мс?",
+   "Если задержки независимы и нужны все ответы, шанс уложиться для всех равен 0,99¹⁰⁰ ≈ 37%. Хотя бы один медленный ответ получат около 63% страниц. Обсудите общий дедлайн, частичный ответ и измерение p99 всей страницы.",
+   "При общем узком месте задержки коррелируют. Без допущения независимости этот расчёт неприменим."],
+  ["Как превратить «сервис должен быстро восстанавливаться» в проверяемое требование?",
+   "Уточнить сценарий сбоя и потери для бизнеса. Например, после сбоя зоны восстановить приём заказов за 15 минут (RTO), потерять не больше минуты последних изменений (RPO). На учении измерить время до первой успешной покупки и проверить последний восстановленный заказ.",
+   "Частота резервных копий сама по себе ничего не говорит о времени восстановления."]
+ ],
+ modularity:[["Каталог и склад всегда выпускаются вместе. Поможет ли выделение двух сервисов?",
+   "Проверьте причины совместного релиза. Если изменения ломают общий контракт, сначала введите совместимые версии и независимые тесты. Если нужна общая транзакция, сохраните её внутри одной границы. Измерьте долю релизов, требующих координации.",
+   "Разные процессы могут сохранить все прежние зависимости и добавить сетевые отказы."]],
+ styles:[["Достаточно ли разных моделей чтения и записи, чтобы оправдать CQRS?",
+   "Сравните сложность запросов и доменных правил. Разделить интерфейсы команд и запросов можно в одном процессе и на одной БД. Отдельная проекция оправдана при иной форме данных или нагрузке, если допустим лаг и предусмотрено восстановление.",
+   "CQRS не требует ни event sourcing, ни отдельных сервисов."]],
+ datastorage:[["Поиск по цвету на каталоге из 20 шардов. Куда поместить вторичный индекс?",
+   "При индексе по документам обновление локально, поиск идёт ко всем шардам с объединением результатов. При индексе по термам можно направить запрос в нужную секцию, но одно изменение затронет несколько секций. Уточните долю чтений и допустимый лаг.",
+   "Популярный цвет перегружает одну секцию глобального индекса. Оцените распределение значений."]],
+ distdata:[
+  ["N = 3, R = W = 2. Всегда ли мы получим последнее значение?",
+   "На фиксированном наборе из трёх реплик два кворума пересекаются хотя бы в одной точке. Для завершённой записи без конкуренции можно выбрать свежую версию с корректной меткой. Конкурентные или частично выполненные записи требуют отдельного протокола.",
+   "Из R + W > N не следует линеаризуемость. При sloppy quorum часть ответов могут дать узлы вне исходной тройки."],
+  ["Лидер замер дольше срока аренды. Как не дать ему перезаписать результат нового лидера?",
+   "Пусть при выдаче аренды координатор присваивает возрастающий fencing token. Хранилище атомарно запоминает максимальный принятый номер вместе с записью. После записи с номером 42 оно отклонит запоздавшую запись с номером 41.",
+   "Клиент может замереть между проверкой аренды и отправкой запроса. Номер проверяет получатель записи."],
+  ["Координатор 2PC пропал после prepare. Могут ли участники отменить транзакцию по таймауту?",
+   "Подготовленный участник мог уже обещать фиксацию, а другой участник мог получить commit. Нужен достоверный итог протокола. В классическом 2PC приходится ждать восстановления координатора с его устойчивым журналом или узнать решение у участника, который его уже получил.",
+   "Различайте атомарную фиксацию и отказоустойчивый консенсус. Таймаут не доказывает отмену."]
+ ],
+ derived:[["Как заново построить поисковый индекс без остановки записи?",
+   "Взять согласованный снимок с известной позицией журнала, загрузить его в новый индекс, доиграть изменения с этой границы, включая удаления. Сверить выборку и отставание, переключить читателей. На время отката поддерживать старый индекс в актуальном состоянии.",
+   "Снимок без позиции в журнале оставляет окно для потери обновлений. Учитывайте срок хранения журнала и повторы."]],
+ integration:[["Деньги списались, но ответ потерялся. Когда запускать компенсацию саги?",
+   "Сохранить идентификатор операции и состояние «результат неизвестен». Запросить статус у провайдера или безопасно повторить с тем же ключом. По подтверждённому результату продолжить сценарий или зарегистрировать отдельную идемпотентную компенсацию. Зависшие случаи отправить на сверку.",
+   "Таймаут не доказывает отказ. Повтор с новым ключом может провести тот же платёж дважды."]],
+ patterns:[
+  ["Очередь получает 12 тыс. событий/с, обработчики успевают 10 тыс. Что произойдёт за минуту?",
+   "Накопится 120 тыс. событий. Если вход снизится до 8 тыс./с, запас мощности составит 2 тыс./с и разбор займёт ещё минуту. Следите за возрастом старейшего сообщения. Ограничьте вход, отложите второстепенные задачи или увеличьте число обработчиков с учётом мощности БД.",
+   "При равных скоростях очередь перестаёт расти, но накопленные сообщения не исчезают."],
+  ["После отправки outbox-события процесс упал до отметки о доставке. Как избежать повторного начисления?",
+   "Ретранслятор отправит событие снова. В одной транзакции потребителя вставьте пару (consumer_id, event_id) в таблицу обработанных событий с уникальным ключом и начислите бонус только при успешной вставке. Подтвердите сообщение после коммита.",
+   "Если начисление происходит во внешнем API, локальная транзакция его не охватит. Нужен ключ у получателя или механизм сверки."]
+ ],
+ adr:[["Как записать условие пересмотра решения о кеше?",
+   "Свяжите выбор с исходным ограничением. Например, кешируем карточки товаров на 60 секунд для p99 до 120 мс. Если доля расхождений цены на витрине и при оформлении превысит 0,1% за сутки, сравним адресную инвалидацию и более короткий TTL.",
+   "Укажите метрику, порог, окно и действие команды. Для замены принятого решения создайте новую запись со ссылкой на предыдущую."]]
+};
+for(const sh of SHELVES)sh.cards.push(...extras[sh.id].map(([q,a,trap])=>({q,a,trap})));
+
+const phases=[
+ ["Требования",5,"Уточните пользователей, ключевой сценарий и границы задачи. Какую гарантию нельзя нарушить? Что допускает задержку?"],
+ ["Нагрузка",5,"Запишите допущения и единицы измерения. Оцените среднюю и пиковую нагрузку, объём данных и возможное узкое место."],
+ ["API и данные",10,"Опишите один запрос и ответ, ключи записей и владельца данных. Что произойдёт при повторе запроса?"],
+ ["Схема",10,"Проведите один запрос по системе. Подпишите на схеме хранилища и направления вызовов. Где проходит граница транзакции?"],
+ ["Отказы",10,"Измените одно условие задачи. Разберите частичный сбой, восстановление и сигналы для дежурного инженера."],
+ ["Решение",5,"Сравните два варианта по главному требованию, назовите цену выбора и условие пересмотра. Сформулируйте решение в одном абзаце."]
+];
+const duration=phases.reduce((sum,[,minutes])=>sum+minutes*60,0);
+
+
+// В строке вопрос интервьюера и два ориентира для самопроверки.
+// legacy связывает критерии со старыми номерами этапа и пункта чек-листа.
+const CASES=[
+ {id:"url",title:"Сокращатель ссылок",level:1,topics:["datastorage","distdata","derived","patterns"],
+ brief:"Спроектируйте сервис для 100 млн новых ссылок в месяц с быстрым редиректом и аналитикой переходов.",
+ prompt:"На каждую созданную ссылку приходится 100 переходов. Для редиректа p99 должен быть меньше 50 мс. Аналитика может отставать на 5 минут.",
+ decision:"Выбрать способ хранения и выдачи коротких ссылок",legacy:"02 - 00 01 10 11 20 21 30 31 - -",
+ rounds:[
+  ["Что нужно уточнить про срок жизни ссылок, возможность их отзыва и точность статистики?",
+   "Разделили доступность редиректа и свежесть аналитики. Уточнили, включена ли сеть клиента в бюджет 50 мс.",
+   "Определили срок действия, переиспользование кодов, правила удаления и допустимую потерю событий."],
+  ["Оцените нагрузку чтения и записи. На сколько хватит семисимвольных кодов?",
+   "За 30 дней 2 592 000 секунд. В среднем получаем 39 записей/с и 3 858 переходов/с. При пике ×10 это около 39 тыс. чтений/с.",
+   "62⁷ ≈ 3,52 трлн кодов. При случайной генерации возможны коллизии. При 500 байтах на запись за год накопится около 600 ГБ до индексов и реплик."],
+  ["Два клиента одновременно получили одинаковый код при генерации. Как обработать это на уровне API и БД?",
+   "POST /links возвращает код. GET /{code} отдаёт 302 с Location. Для отсутствующей или истёкшей ссылки определено поведение.",
+   "Код служит ключом. Создание атомарно проверяет уникальность, при конфликте генерирует новый код. В записи есть URL, владелец и срок действия."],
+  ["Проведите переход по ссылке от браузера до отчёта. Где можно сократить задержку?",
+   "Обработчик ищет код в кеше, при промахе читает основное хранилище и заполняет кеш с ограниченным TTL. Учтена инвалидация при отзыве.",
+   "События переходов попадают в буфер или журнал для асинхронной агрегации. Определены допустимые потери при сбое буфера и контроль лага до 5 минут."],
+  ["Одна ссылка внезапно даёт 80% трафика. Что произойдёт при одновременном истечении кеша?",
+   "Хеширование распределяет разные коды между секциями, но один популярный ключ нуждается в локальных копиях. Обсудили репликацию и переключение при отказе.",
+   "Один запрос обновляет кеш для группы одновременных промахов. Есть разброс TTL, ограничение нагрузки и наблюдение за p99 и долей попаданий."],
+  ["Что выберете, если бизнес требует считать почти все переходы, но предлагает кешировать редирект на сутки?",
+   "Сравнили постоянный редирект с временным и явной политикой Cache-Control. При ответе из кеша браузера сервис не видит повторный переход.",
+   "Описали компромисс между точностью и задержкой. Указали способ сверки, например сравнение журнала на границе сети с итоговым отчётом."]
+ ],
+ pitfall:"Даже при большом пространстве кодов проверка наличия и последующая вставка двумя независимыми операциями оставляют гонку."},
+ {id:"feed",title:"Лента новостей",level:2,topics:["derived","distdata","patterns"],
+ brief:"Соберите персональную ленту для соцсети с 500 млн пользователей.",
+ prompt:"Ленту открывают десятки раз в день. У некоторых авторов более 10 млн подписчиков. Новая публикация должна появиться в течение минуты.",
+ decision:"Выбрать стратегию формирования ленты",legacy:"- - 00 - 10 11 20 21 30 31 01 -",
+ rounds:[
+  ["Какая лента нужна в первой версии и что произойдёт при удалении поста?",
+   "Разделили хронологию и ранжирование, уточнили число активных пользователей и глубину истории.",
+   "Отличили допустимую задержку новых постов от требований к приватности, отпискам и удалению."],
+  ["Примите допущение о числе активных читателей и оцените работу при публикации популярного автора.",
+   "Один пост знаменитости потребует 10 млн вставок при рассылке всем. За минуту это примерно 167 тыс. вставок/с сверх обычной нагрузки.",
+   "При 100 млн активных читателей и 20 открытиях в сутки получаем около 23 тыс. чтений/с в среднем без дополнительных страниц. Пик оцениваем отдельно."],
+  ["Как отдать следующую страницу ленты, если между запросами появились новые посты?",
+   "GET /feed?cursor=… отдаёт 20 постов и следующий курсор по устойчивой паре (время, ID). Для меняющегося рейтинга предусмотрена версия выдачи.",
+   "Посты хранятся отдельно, в ленте лежат их идентификаторы. Есть индекс подписок и дедупликация по ID поста."],
+  ["Покажите путь поста обычного автора и знаменитости. Где участвует ранжирование?",
+   "Обычные посты можно разнести по лентам заранее (fan-out on write), популярные подмешать при чтении. Раскрыли слияние, порядок и ограничение кандидатов.",
+   "Базовая хронология работает при недоступности ранжирования. Расчёт признаков отделён от загрузки текстов."],
+  ["Очередь рассылки отстаёт на десять минут. Один из старых постов стал приватным. Что увидит читатель?",
+   "Выделили очередь для массовых публикаций, следят за возрастом старейшей задачи. Повтор обработки безопасен.",
+   "Перед выдачей проверили доступ к посту, запланировали очистку копий и кешей. Старый снимок ленты сам по себе не даёт прав."],
+  ["Когда переводить автора с рассылки подписчикам на сборку при чтении?",
+   "Сравнили затраты на массовую запись и стоимость слияния при чтении. Обосновали гибридную стратегию.",
+   "Порог зависит от доли активных подписчиков и частоты публикаций. Для пересмотра измеряют задержку появления поста и p99 чтения."]
+ ],
+ pitfall:"Число зарегистрированных пользователей не даёт RPS. Нужны активная аудитория, число открытий и глубина прокрутки."},
+ {id:"chat",title:"Чат в реальном времени",level:2,topics:["patterns","integration","derived","distdata"],
+ brief:"Обеспечьте доставку и порядок сообщений для миллиона пользователей онлайн.",
+ prompt:"Есть личные и групповые чаты до 200 участников. После переподключения получатель должен видеть историю в правильном порядке, без пропусков и дублей.",
+ decision:"Обеспечить порядок и повторную доставку сообщений",legacy:"- - 00 01 10 11 20 21 - - - -",
+ rounds:[
+  ["Что означают статусы «отправлено», «доставлено» и «прочитано»? Где нужен порядок?",
+   "Порядок определён внутри чата. Зафиксировали правила для нескольких устройств и срок хранения офлайн-истории.",
+   "Подтверждение сервером следует за устойчивой записью. Получение устройством и прочтение пользователем — разные события."],
+  ["Сколько нужно шлюзов и какой поток получат устройства при 50 тыс. входящих сообщений в секунду?",
+   "При проверенной ёмкости 25 тыс. соединений на шлюз нужен минимум 40 узлов и запас для отказов.",
+   "При среднем числе 5 получателей это около 250 тыс. доставок/с без повторов и вторых устройств. Пик для больших групп оценён отдельно."],
+  ["Как клиент повторит отправку и запросит пропущенные сообщения?",
+   "У сообщения есть chat_id, sender_id, client_msg_id и тело. Сервер сопоставляет повтору уже созданный номер seq.",
+   "История индексируется по (chat_id, seq). Клиент запрашивает сообщения после последнего непрерывно полученного номера."],
+  ["Покажите, как сообщение попадает в историю, на подключённый телефон и на отключённый ноутбук.",
+   "WebSocket-шлюз передаёт команду владельцу чата. В одной транзакции появляются сообщение и запись outbox для рассылки.",
+   "Состояние соединений поддерживается heartbeat и TTL. На отключённое устройство можно отправить уведомление, а историю восстановить из журнала."],
+  ["Сообщение записано, но шлюз упал до ответа. Два устройства отправителя переподключились. Что будет с порядком?",
+   "При повторе с тем же ключом возвращается прежний seq. Единственный актуальный владелец секции или атомарный счётчик сериализует записи чата.",
+   "Клиенты удаляют дубли по ID, при разрыве последовательности запрашивают историю. Переподключения используют паузу с разбросом."],
+  ["Стоит ли ждать подтверждений всех участников группы перед ответом отправителю?",
+   "Сравнили синхронный обход 200 клиентов с фоновой рассылкой после сохранения сообщения. Объяснили поведение при отключении получателя.",
+   "Назвали цену фоновой рассылки и способ её контроля, например p99 от записи до получения активным клиентом и лаг очереди."]
+ ],
+ pitfall:"Метки времени с разных телефонов могут расходиться. Глобальный порядок для всех чатов добавит лишнюю координацию."},
+ {id:"pay",title:"Денежные переводы",level:3,topics:["integration","distdata","patterns","adr"],
+ brief:"Спроектируйте переводы между счетами без потерь и двойных списаний.",
+ prompt:"Сумма перевода до 500 тыс. ₽. В пике проходит 2 000 переводов/с. Раз в три года проводится аудит. После таймаута клиент может повторить запрос.",
+ decision:"Обеспечить однократное проведение перевода",legacy:"00 - 01 - 10 11 20 21 - - - -",
+ rounds:[
+  ["Что должно оставаться верным после каждого перевода? Какие вопросы вы зададите про аудит?",
+   "Для внутреннего перевода в одной валюте без комиссии сумма проводок равна нулю. Уточнили правила овердрафта и округления.",
+   "Уточнили требования к истории и сроку хранения, отделили переводы внутри системы от расчётов с внешним провайдером."],
+  ["Прикиньте поток записей и возможные причины конкуренции при 2 000 переводов/с.",
+   "На один перевод минимум две проводки, то есть 4 тыс. проводок/с в пике. Добавили обновления остатков, индексов и журнала событий.",
+   "Популярный счёт может сериализовать операции. Проверяем время блокировок и долю повторов на нагрузочном тесте."],
+  ["Что вернёт API, если тот же запрос пришёл с другой суммой? Как представить перевод в журнале?",
+   "POST /transfers принимает отправителя, получателя, сумму в минимальных единицах, валюту и ключ. В рамках клиента повтор с тем же телом возвращает сохранённый результат, с другим — ошибку конфликта.",
+   "Дебет и кредит связаны идентификатором перевода, проводки неизменяемы. Исправление фиксируется отдельной обратной операцией."],
+  ["Как предотвратить два одновременных списания последнего остатка?",
+   "Условное списание, зачисление, проводки и ключ повтора фиксируются атомарно. Указан порядок захвата блокировок или повтор после конфликта сериализации.",
+   "Публикация уведомлений идёт через outbox, получатели учитывают повтор. Периодическая сверка выявляет расхождения с журналом."],
+  ["Внешний банк не ответил на запрос, но мог исполнить его. Как восстановиться?",
+   "Сохранили состояние pending и внешний идентификатор. Сначала проверяют статус или повторяют по договорённому ключу. Неопределённый исход не считается отказом.",
+   "Описали таймаут ожидания, алерт о зависших переводах и ручную сверку. Компенсацию можно повторять безопасно."],
+  ["Когда одной транзакции будет недостаточно? Обоснуйте границу саги.",
+   "Сравнили общую транзакцию внутри журнала и координацию локальных транзакций у независимых участников.",
+   "Зафиксировали потери при переходе к саге, например видимые промежуточные состояния. Назвали метрику для пересмотра решения."]
+ ],
+ pitfall:"При потере ответа клиент не может определить исход операции. Новый ключ при каждом повторе делает дубли возможными."},
+ {id:"search",title:"Поиск по каталогу",level:2,topics:["datastorage","derived","distdata"],
+ brief:"Организуйте поиск по 20 млн товаров с часто меняющимися ценами.",
+ prompt:"Поиск получает 20 тыс. запросов/с. Цены и остатки меняются сотни раз в секунду. Ради качества выдачи допустим лаг в несколько минут.",
+ decision:"Выбрать способ обновления поискового индекса",legacy:"- 01 - - 10 11 00 20 - 21 - -",
+ rounds:[
+  ["Чем отличается обещание о цене в поиске от обещания при оформлении?",
+   "Обсудили релевантность, фильтры, язык, сортировку и требования к p99.",
+   "Уточнили допустимый лаг индекса и место проверки фактической цены и остатка."],
+  ["Оцените размер документов и внутреннюю нагрузку, если каждый запрос затрагивает 10 шардов.",
+   "При 2 КБ на товар требуется около 40 ГБ на документы до репликации, служебных структур и сжатия.",
+   "20 тыс. запросов/с × 10 дают 200 тыс. обращений к шардам в секунду. Оценили задержку самого медленного ответа."],
+  ["Как отдать страницу с фильтрами и сохранить порядок при равной релевантности?",
+   "GET /search принимает запрос, фильтры и курсор. В сортировку входит уникальный ID. Для стабильной выдачи возможен снимок.",
+   "Документ включает текст, атрибуты, цену, остаток и версию. Источник истины для покупки определён отдельно."],
+  ["Покажите путь от изменения товара до выдачи. Где разделите индекс?",
+   "Инвертированный индекс связывает термы с документами. Сравнили локальный индекс по документам и распределение по термам.",
+   "CDC передаёт изменения из журнала каталога индексаторам. Обновления идемпотентны, старые версии отсеиваются."],
+  ["Как полностью перестроить индекс, если цена меняется и во время пересборки?",
+   "Согласовали снимок с позицией журнала, доиграли изменения и удаления, сверили лаг и переключили псевдоним. Описали откат.",
+   "При оформлении повторно проверили цену и доступность у их владельцев. Описали поведение при расхождении."],
+  ["Как решить, оправдано ли дальнейшее сокращение задержки индексации?",
+   "Сравнили пакетное обновление и обработку каждого изменения по стоимости, свежести и риску перегрузки.",
+   "Назвали порог для решения, например долю расхождений на оформлении и p99 задержки обновления."]
+ ],
+ pitfall:"Снимок без известной позиции в журнале оставляет окно, в котором может потеряться обновление."},
+ {id:"booking",title:"Бронирование мест",level:3,topics:["distdata","integration","patterns"],
+ brief:"Не допустите двойной продажи места на премьере фильма.",
+ prompt:"В сети 200 залов по 300 мест. В пике пользователи начинают 5 000 сессий покупки в минуту. Место удерживается 10 минут.",
+ decision:"Защитить бронь от конкурентной продажи",legacy:"00 01 - - 10 11 20 21 - - - -",
+ rounds:[
+  ["Что требуется для группы мест? Какие состояния брони должен различать клиент?",
+   "На один сеанс и место возможна только одна действующая бронь или продажа. Уточнили атомарность покупки группы.",
+   "Определили переходы свободно → удерживается → продано и возврат просроченного удержания."],
+  ["Что означает показатель 5 000 сессий в минуту для базы?",
+   "Это около 83 стартов/с. Для RPS нужны число просмотров схемы, попыток брони и повторов на сессию.",
+   "На сеанс в одном зале доступно только 300 мест. Нагрузочный тест должен включать конкуренцию за один популярный ряд."],
+  ["Как различить повторный запрос покупателя и новую попытку купить то же место?",
+   "POST /holds принимает сеанс, места и ключ повтора. Ответ содержит идентификатор брони и время истечения.",
+   "Ключ (сеанс, место) однозначно задаёт строку инвентаря. Подтверждение проверяет владельца, hold_id, состояние и срок."],
+  ["Покажите две параллельные попытки занять одно место и объясните, какая выиграет.",
+   "Условное обновление в БД проверяет, свободно ли место или истёк ли прежний срок. Успех определяется числом обновлённых строк.",
+   "Фоновая очистка проверяет версию брони. Новая выдача самостоятельно проверяет истечение по времени БД, даже если очистка опаздывает."],
+  ["Платёж подтверждён на 11-й минуте, а место уже удерживает другой человек. Что дальше?",
+   "Поздний ответ сопоставили со старым hold_id. Переход в продажу для новой брони этим платежом невозможен.",
+   "Указали идемпотентный возврат или отмену авторизации, уведомление клиента и сверку зависших платежей."],
+  ["При каких условиях смените оптимистическую стратегию на блокировки или очередь?",
+   "Сравнили долю конфликтов и стоимость повторов с ожиданием короткой блокировки. Блокировки не удерживаются во время оплаты.",
+   "Назвали метрики спорных мест, p99 выдачи брони и количества повторов для пересмотра решения."]
+ ],
+ pitfall:"Два клиента могут прочитать свободное место до записи. Проверку состояния и изменение нужно выполнить атомарно."},
+ {id:"split",title:"Разделение монолита",level:3,topics:["mind","modularity","styles","integration","adr"],
+ brief:"Отделите уведомления от оформления заказов без остановки магазина.",
+ prompt:"Три команды выпускают монолит раз в две недели. Сбой почты срывает оформление. Для заказа нужен p99 до 300 мс при 500 заказах/с. Письмо должно уйти в течение 5 минут.",
+ decision:"Выбрать границу модуля уведомлений",
+ rounds:[
+  ["Зачем бизнесу выделение сервиса? Что можно улучшить без разделения процессов?",
+   "Разделили требования независимых релизов, изоляции отказа почты и задержки заказа.",
+   "Уточнили допустимость повторных писем, правила обработки адресов и момент, когда заказ принят."],
+  ["Провайдер был недоступен две минуты. Как быстро нужно разобрать накопившиеся письма?",
+   "При одном письме на заказ в очереди около 60 тыс. сообщений. Поток новых заказов продолжается.",
+   "Чтобы полностью убрать отставание за следующие три минуты, нужно 500 + 60 000 / 180 ≈ 834 отправки/с. Проверили лимиты провайдера."],
+  ["Какая команда владеет статусом заказа и какие данные нужны уведомлениям?",
+   "Только модуль заказов меняет заказ. Уведомления владеют попытками доставки и не пишут в таблицы заказов.",
+   "Определили минимальное версионируемое событие OrderPlaced с устойчивым ID. Объяснили совместимость при независимом релизе."],
+  ["Покажите первый безопасный шаг миграции и границу фиксации заказа.",
+   "Ввели интерфейс модуля и проверку зависимостей. Выделение процесса можно отложить до подтверждения пользы.",
+   "Заказ и запись outbox фиксируются вместе. После коммита ретранслятор отправляет событие, потребитель учитывает повтор."],
+  ["Новый обработчик начал отправлять дубли. Как остановить эксперимент без потери заказов?",
+   "Остановили новую отправку, сохранили журнал и позицию обработки. Сверили уже отправленные письма по идентификатору у провайдера.",
+   "Вернули старый обработчик для оставшегося потока. Теневой режим проверяют без отправки писем, в рабочем режиме отправитель один."],
+  ["К какому результату вы стремитесь через месяц и что заставит вас сохранить модуль внутри монолита?",
+   "Сопоставили модуль с фоновым обработчиком и отдельный сервис по цене эксплуатации и частоте совместных изменений.",
+   "Зафиксировали проверку p99 при сбое почты, возраст очереди и долю релизов с координацией между командами."]
+ ],
+ pitfall:"Синхронный вызов выделенного сервиса на пути заказа сохраняет исходную зависимость от доступности почты."}
+];
+
+
+// По одному вопросу для разбора каждого этапа. Ключи совпадают с ключами прогресса.
+const followUp={
+ url:["mind:1","mind:8","distdata:6","derived:0","distdata:1","adr:8"],
+ feed:["distdata:3","patterns:7","datastorage:8","styles:9","patterns:3","mind:6"],
+ chat:["distdata:7","patterns:7","integration:2","patterns:8","distdata:10","styles:1"],
+ pay:["mind:7","patterns:2","integration:2","distdata:2","integration:8","integration:0"],
+ search:["distdata:3","mind:8","datastorage:0","datastorage:8","derived:8","derived:0"],
+ booking:["distdata:6","mind:1","integration:2","distdata:2","integration:8","patterns:3"],
+ split:["mind:2","patterns:7","integration:7","modularity:8","patterns:8","modularity:9"]
+};
+
+/* ================= ГРАФИКА ================= */
+const paths={
+ home:"M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM14 4q0-1 1-1h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1zM3 15q0-1 1-1h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1zM14 15q0-1 1-1h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1z",
+ cards:"M4 8h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2v-9q0-2 2-2zM5 5h14M8 2h8",
+ cases:"m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5",
+ plan:"M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3.5M2 12l1.5 1.5L6 10.5M2 19l1.5 1.5L6 17.5",
+ adr:"M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M8 12h8M8 16h6",
+ sources:"M12 5Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 1v15",
+ menu:"M5 3.5h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2v-13q0-2 2-2zM9 4v16",
+ bars:"M3 6h18M3 12h18M3 18h18",
+ search:"M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5.5 5.5",
+ moon:"M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z",
+ sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
+ arrow:"M4 12h16m-7-7 7 7-7 7",back:"M20 12H4m7-7-7 7 7 7",next:"m9 6 6 6-6 6",
+ external:"M6 18 18 6M7 6h11v11",
+ mic:"M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 1 0 14 0m-7 7v4M9 22h6",
+ clock:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
+ play:"M6 4a1 1 0 0 1 1.5-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 6 20z",
+ pause:"M8 5v14M16 5v14",reset:"M3 10a9 9 0 1 1 1.5 7M3 4v6h6",
+ shuffle:"M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-4q2-4 4-4h3m-3-3 3 3-3 3",
+ repeat:"M20 9a8.6 8.6 0 0 0-15-3L3 9m0-5v5h5m-4 6a8.6 8.6 0 0 0 15 3l2-3m0 5v-5h-5",
+ know:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7.5 12l3 3 6-6",
+ url:"M9 15l6-6m-5 0 4-4a4.25 4.25 0 1 1 6 6l-4 4M8 9l-4 4a4.25 4.25 0 1 0 6 6l4-4",
+ feed:"M5 3h16v16q0 2-2 2H5q-2 0-2-2V7h3m0-4v15M10 7h7M10 11h7M10 15h4",
+ chat:"M9 18H4l-2 2V7q0-3 3-3h10q3 0 3 3v2M13 10h6q3 0 3 3v8l-3-2h-6q-3 0-3-3v-3q0-3 3-3z",
+ pay:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M2 10h20M6 15h3m3 0h1",
+ booking:"M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zm12 0v2m0 3v2m0 3v2",
+ split:"M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4",
+ download:"M3 16v4q0 1 1 1h16q1 0 1-1v-4M12 3v13m-5-5 5 5 5-5",
+ copy:"M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2M15 5V3H4Q3 3 3 4v11h2"
+};
+const icon=name=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}" ${name==="play"?'fill="currentColor" stroke="none"':""}/></svg>`;
+function blueprint(){
+ const floor=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">
+  <path d="M-78 3v6l78 42 78-42V3z" fill="#abcafa" opacity=".8"/>
+  <path d="M-78 3 0-39 78 3 0 45Z" fill="#e1eeff" stroke="#90b5fa"/>
+ </g>`;
+ const server=(y,top=false)=>`<g transform="translate(219 ${y})" stroke="#285be1" stroke-width="1.25" stroke-linejoin="round">
+  <path d="M-61 0v19q0 3 4 5L-5 52q5 3 10 0l52-28q4-2 4-5V0" fill="url(#unit)"/>
+  <path d="M0 54V34L61 1v18q0 3-4 5L5 52Z" fill="${top?"#1645c7":"#82aafa"}" stroke="none"/>
+  <path d="M-58-4 -5-33q5-3 10 0L58-4q7 4 0 8L5 33q-5 3-10 0L-58 4q-7-4 0-8Z" fill="${top?"url(#lid)":"#eff6ff"}"/>
+  <g transform="matrix(1 .54 0 1 -52 14)" fill="${top?"white":"#346afa"}" stroke="none">
+   <circle r="2.1"/><circle cx="7" r="2.1"/><circle cx="14" r="2.1"/>
+   <rect x="28" y="-2" width="17" height="4" rx="2"/>
+  </g>
+  <path d="M18 34 49 17m-31 23 31-17" stroke="${top?"#91b6ff":"#e4f1ff"}" stroke-width="2"/>
+ </g>`;
+ return `<svg class="blueprint" viewBox="0 0 480 292" fill="none" role="img" aria-label="Схема связей клиента, сервера, облака и базы данных">
+ <defs>
+  <linearGradient id="unit"><stop stop-color="#fff"/><stop offset="1" stop-color="#90b7ff"/></linearGradient>
+  <linearGradient id="lid" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#609dff"/><stop offset="1" stop-color="#2255e7"/></linearGradient>
+  <linearGradient id="db"><stop stop-color="#cedfff"/><stop offset=".25" stop-color="#fff"/><stop offset=".68" stop-color="#b9d1ff"/><stop offset="1" stop-color="#6797f8"/></linearGradient>
+ </defs>
+ <g stroke="#76a4f7" stroke-width="1" opacity=".7" stroke-dasharray="4 5">
+  <path d="m3 137 238 130 218-119M44 210l104-57-79-43 119-65 65 35M124 277 433 108M280 37l178 97M292 263l-138-76M349 248l103-56-108-59"/>
+ </g>
+ <g stroke="#447cfa" stroke-width="2.2" stroke-linejoin="round">
+  <path d="m62 176 78-43 76 41L360 95M225 171l101 55 74-41M215 174l-64-35V83l-42-23"/>
+  <path d="m223 190-71 39 61 33 91-50" stroke-dasharray="5 5"/>
+ </g>
+ <g fill="#2663ee" stroke="#e9f4ff" stroke-width="2">
+  ${[[140,133],[326,226],[151,83],[304,126],[109,60],[213,262],[151,229]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join("")}
+ </g>
+ ${floor(219,170,1.08)}${floor(80,185,.82)}${floor(378,185,.88)}
+ <g stroke="#3467e2" stroke-linejoin="round" stroke-width="1.6">
+  <path d="M310 92c-23-2-26-34 0-39 6-32 48-38 60-10 20-6 31 11 31 18 19 2 21 29 1 31Z" fill="#88afff"/>
+  <path d="M302 97c-23-2-26-34 0-39 6-32 48-38 60-10 20-6 31 11 31 18 19 2 21 29 1 31Z" fill="url(#unit)"/>
+  <path d="M332 78V56l-9 10m9-10 9 10M355 56v22l-9-10m9 10 9-10" stroke="#2b68ed" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(378 128)">
+   ${[40,20,0].map(y=>`<g transform="translate(0 ${y})">
+    <path d="M-39 0v17a39 16 0 0 0 78 0V0" fill="url(#db)"/>
+    <ellipse rx="39" ry="16" fill="#e9f3ff"/>
+    <circle cx="-24" cy="19" r="2.5" fill="#376dea" stroke="none"/>
+   </g>`).join("")}
+   <ellipse rx="30" ry="11" fill="url(#lid)" stroke="none"/>
+  </g>
+  <path d="M40 172v-63l7-4 77 41v65l-7 4z" fill="#739ffd"/>
+  <g transform="matrix(1 .54 0 1 40 109)">
+   <rect width="77" height="65" rx="3" fill="#f3f8ff"/>
+   <path d="M0 14h77V3q0-3-3-3H3Q0 0 0 3z" fill="url(#lid)"/>
+   <g fill="white" stroke="none"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="19" cy="7" r="1.8"/></g>
+   <path d="M10 25h23m-23 8h40M10 41h29M10 49h14" stroke-width="4" stroke-linecap="round" stroke="#83aaff"/>
+   <path d="M10 25h18M30 49h22" stroke-width="4" stroke-linecap="round"/>
+  </g>
+ </g>
+ ${server(143)}${server(114)}${server(85,true)}
+ <g transform="matrix(1 .54 -1 .54 219 85)" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="m-11-8-9 8 9 8M11-8l9 8-9 8M4-13-4 13"/>
+ </g>
+ </svg>`;
+}
+
+
+/* ================= СОСТОЯНИЕ И НАВИГАЦИЯ ================= */
+const $=selector=>document.querySelector(selector);
+const main=$("#main"),query=$("#q");
+const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const plain=html=>html.replace(/<\/?b>/g,"").replaceAll("&gt;",">").replaceAll("&lt;","<").replaceAll("&amp;","&");
+const findShelf=id=>SHELVES.find(sh=>sh.id===id);
+const findCase=id=>CASES.find(c=>c.id===id);
+const deck=SHELVES.flatMap(sh=>sh.cards.map((card,i)=>({sh,card,i,key:`${sh.id}:${i}`})));
+const cardByKey=new Map(deck.map(item=>[item.key,item]));
+const KEY="archTrainerV1";
+const mem={st:{},chk:{},sessions:{},drafts:{},featured:"url",theme:"light"};
+try{
+ const stored=JSON.parse(localStorage.getItem(KEY));
+ if(stored){
+  for(const key of ["st","chk","sessions","drafts"]){
+   if(stored[key] && typeof stored[key]==="object")mem[key]=stored[key];
+  }
+  if(stored.theme==="dark")mem.theme="dark";
+  if(findCase(stored.featured))mem.featured=stored.featured;
+  const quiz=stored.quiz;
+  if(quiz?.keys?.length && Array.isArray(quiz.keys) && quiz.keys.every(k=>cardByKey.has(k)) &&
+   Array.isArray(quiz.ratings) && quiz.ratings.length<=quiz.keys.length)mem.quiz=quiz;
+ }
+}catch{$("#storage").hidden=false}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(mem));$("#storage").hidden=true}
+ catch{$("#storage").hidden=false}
+}
+function attempt(c){
+ if(!mem.sessions[c.id]){
+  const checks=c.legacy?c.legacy.split(" ").map(key=>key.length===2 && !!mem.chk[`${c.id}:${key[0]}:${key[1]}`]):[];
+  mem.sessions[c.id]={remaining:duration,phase:0,notes:[],checks,started:false,finished:false};
+ }
+ return mem.sessions[c.id];
+}
+function confirmAction(title,message,run){
+ const dialog=$("#confirm");
+ $("#confirmTitle").textContent=title;
+ $("#confirmText").textContent=message;
+ dialog.returnValue="cancel";
+ dialog.onclose=()=>{if(dialog.returnValue==="ok")run()};
+ dialog.showModal();
+}
+const status=entry=>mem.st[entry.key]||"new";
+const count=(st,list=deck)=>list.filter(item=>status(item)===st).length;
+const pct=(n,total)=>Math.round(n*100/total);
+const track=(n,total)=>`<div class="track"><i style="width:${pct(n,total)}%"></i></div>`;
+const link=(route,label,symbol="arrow")=>`<button class="action" data-go="${route}">${symbol==="back"?icon(symbol)+label:label+icon(symbol)}</button>`;
+const names={home:"Обзор",cards:"Карточки",cases:"Кейсы",plan:"План ответа",adr:"Конструктор ADR",sources:"Источники"};
+const mobile=matchMedia("(max-width:1000px)");
+function drawer(open){
+ document.body.classList.toggle("drawer",open);
+ $(".shell").inert=open;
+ $("#menuBtn").setAttribute("aria-expanded",mobile.matches?open:!document.body.classList.contains("collapsed"));
+ $("#menuBtn").innerHTML=icon(mobile.matches?"bars":"menu");
+ if(open)$("#rail .brand").focus();
+}
+$("#menuBtn").onclick=()=>{
+ if(!mobile.matches)document.body.classList.toggle("collapsed");
+ drawer(mobile.matches);
+};
+$("#shade").onclick=()=>drawer(false);
+mobile.addEventListener("change",()=>drawer(false));
+function theme(){
+ document.documentElement.dataset.theme=mem.theme;
+ const btn=$("#themeBtn");
+ btn.innerHTML=icon(mem.theme==="dark"?"sun":"moon");
+ btn.title=mem.theme==="dark"?"Светлая тема":"Тёмная тема";
+ btn.setAttribute("aria-label",btn.title);
+}
+$("#themeBtn").onclick=()=>{mem.theme=mem.theme==="light"?"dark":"light";theme();save()};
+function nav(){
+ const item=key=>`<button class="nav" data-go="${key}">${icon(key)}${names[key]}${["cards","cases"].includes(key)?`<span class="count">${key==="cards"?deck.length:CASES.length}</span>`:""}</button>`;
+ $("#primary").innerHTML=["home","cards","cases","plan","adr"].map(item).join("");
+ $("#sourcesNav").innerHTML=item("sources");
+ $("#topics").innerHTML=SHELVES.map(sh=>`<button class="nav" data-go="topic/${sh.id}" title="${sh.title}"><span class="num">${sh.n}</span>${topicNames[sh.id]}<span id="done-${sh.id}" hidden>${icon("know")}</span></button>`).join("");
+ progress();
+}
+function progress(){
+ const known=count("know");
+ $("#progress").innerHTML=`<div class="spread">Изучено карточек <b>${known} из ${deck.length}</b></div>${track(known,deck.length)}`;
+ for(const sh of SHELVES){
+  const n=sh.cards.filter((_,i)=>mem.st[`${sh.id}:${i}`]==="know").length;
+  const marker=$("#done-"+sh.id),btn=marker.parentElement;
+  marker.hidden=n!==sh.cards.length;
+  const percent=pct(n,sh.cards.length);
+  btn.title=`${sh.title} · изучено ${percent}%`;
+  btn.setAttribute("aria-label",btn.title);
+  btn.querySelector(".num").style.setProperty("--learned",percent+"%");
+ }
+}
+function highlight(section){
+ const title=names[section]||topicNames[section.split("/")[1]]||"Поиск";
+ $("#current").textContent=title;
+ document.title=title+" · ArchTrainer";
+ for(const btn of document.querySelectorAll(".nav")){
+  const active=btn.dataset.go===section;
+  btn.classList.toggle("active",active);
+  if(active)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");
+ }
+}
+const route=()=>location.hash.slice(1)||"home";
+function go(path){
+ if(route()===path)render();
+ else location.hash=path;
+}
+function render(){
+ drawer(false);
+ pauseClock();
+ query.value="";
+ let [view,id,part]=route().split("/");
+ const c=findCase(id),sh=findShelf(id);
+ let section=view;
+ if(["case","interview","review"].includes(view))section=c?"cases":"home";
+ if(view==="topic")section=sh?`topic/${id}`:"home";
+ if(view==="quiz")section="cards";
+ if(!Object.hasOwn(names,section)&&!section.startsWith("topic/"))section="home";
+ highlight(section);
+ if(section==="home")home();
+ else if(view==="cases")catalog();
+ else if(view==="case")brief(c);
+ else if(view==="interview")interview(c);
+ else if(view==="review")review(c);
+ else if(view==="cards")cards(id,part);
+ else if(view==="quiz")showQuiz();
+ else if(view==="topic")topic(sh);
+ else if(view==="plan")plan();
+ else if(view==="adr")editor(c);
+ else sources();
+ main.focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",event=>{
+ const btn=event.target.closest("[data-go]");
+ if(btn)go(btn.dataset.go);
+});
+window.addEventListener("hashchange",render);
+window.addEventListener("pagehide",pauseClock);
+window.addEventListener("pageshow",event=>{if(event.persisted)render()});
+function reading(sh){
+ return `<div class="reading">${refs[sh.id].map(([key,path,label])=>{
+  const book=books[key];
+  const url=book?`${encodeURI(book[2])}#page=${path}`:key==="adr"?`${adrRepo}/tree/main/locales/en-001/${path}`:`${awesome}/blob/main/docs/${path}`;
+  return `<a href="${url}" target="_blank" rel="noopener" title="${book?book[0]:key==='adr'?'Architecture Decision Record':'Awesome Software Architecture'}">${label}${book?` · PDF ${path}`:""} ${icon("external")}</a>`;
+ }).join("")}</div>`;
+}
+
+/* ================= ОБЗОР ================= */
+const fmt=seconds=>[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+const level=c=>`<span class="level"><span class="bars l${c.level}"><i></i><i></i><i></i></span>${["","Базовый","Средний","Сложный"][c.level]}</span>`;
+
+const caseStatus=a=>a.finished?`Разбор · ${a.checks.filter(Boolean).length}/12`:a.started?`Осталось ${fmt(a.remaining)}`:"45 минут";
+function caseGrid(list,featured=false){
+ return `<div class="casegrid ${featured?"featured":""}">${list.map(c=>{
+  const a=attempt(c);
+  return `<button class="casecard" data-go="case/${c.id}">
+   <span class="spread"><span class="tile ${c.id}">${icon(c.id)}</span>${level(c)}</span>
+   <strong>${c.title}</strong><span class="desc">${c.brief}</span>
+   <span class="spread casefoot"><span class="row">${icon(a.finished?"plan":"clock")} ${caseStatus(a)}</span>${icon("arrow")}</span></button>`;
+ }).join("")}</div>`;
+}
+function caseAction(c){
+ const a=attempt(c);
+ if(a.finished)return `<button class="btn primary" data-go="review/${c.id}">${icon("plan")} Открыть разбор</button>`;
+ return `<button class="btn primary" id="start">${icon("play")} ${a.started?"Продолжить":"Начать интервью"}</button>`;
+}
+function bindStart(c){
+ if($("#start"))$("#start").onclick=()=>{
+  mem.featured=c.id;
+  startOnOpen=c.id;
+  go(`interview/${c.id}`);
+ };
+}
+const states={new:"Новые",learn:"На повторение",know:"Знаю"};
+const stateIcon={new:"cards",learn:"repeat",know:"know"};
+const hasQuiz=()=>mem.quiz && mem.quiz.ratings.length<mem.quiz.keys.length;
+function home(){
+ const c=findCase(mem.featured),a=attempt(c);
+ main.innerHTML=`
+ <section class="hero">
+  <div class="hero-info">
+   <div class="badgeline">${icon("mic")} Пробное интервью <i class="divider"></i><span class="duration">${icon("clock")} ${caseStatus(a)}</span></div>
+   <h1>${c.title}</h1>
+   <p>${c.brief}</p>
+   <div class="row">${caseAction(c)}<button class="btn" id="shuffle" title="Другой кейс" aria-label="Другой кейс">${icon("shuffle")}<span>Другой кейс</span></button></div>
+  </div>${blueprint()}
+ </section>
+ <div class="spread group"><h2>Карточки</h2>${link("cards","Все карточки")}</div>
+ <div class="overview panel">
+  ${Object.keys(states).map(st=>`<button class="metric" data-go="cards/${st}">
+   <span class="tile ${stateIcon[st]}">${icon(stateIcon[st])}</span>
+   <span><b>${count(st)}</b><small>${states[st]}</small></span></button>`).join('<i class="divider"></i>')}
+  <button class="btn primary" id="practice">${icon("cards")} ${hasQuiz()?"Продолжить":"Тренировка"}</button>
+ </div>
+ <div class="spread group"><h2>Кейсы для практики</h2>${link("cases","Все кейсы")}</div>
+ ${caseGrid(CASES.filter(x=>x!==c).slice(0,3),true)}`;
+ bindStart(c);
+ $("#shuffle").onclick=()=>{
+  mem.featured=CASES[(CASES.indexOf(c)+1)%CASES.length].id;
+  save();home();$("#shuffle").focus({preventScroll:true});
+ };
+ $("#practice").onclick=()=>hasQuiz()?go("quiz"):startQuiz(deck);
+}
+function catalog(){
+ main.innerHTML=`<div class="spread"><h1>Кейсы для практики</h1>${link("plan","План ответа")}</div>
+ <p class="intro">Выберите задачу для пробного интервью. На шесть этапов отведено 45 минут. Можно сразу открыть разбор и проверить своё решение.</p>
+ <div class="group">${caseGrid(CASES)}</div>`;
+}
+
+
+/* ================= КАРТОЧКИ ================= */
+function rate(entry,st){
+ mem.st[entry.key]=st;
+ save();progress();
+}
+function answer(entry){
+ const {a,trap=""}=entry.card;
+ return `<div class="answer">${a}<div class="note warning"><b>На что обратить внимание</b><p>${trap.replace(/^Ловушка:\s*/,"")}</p></div></div>`;
+}
+function ratings(st){
+ return ["learn","know"].map(s=>`<button class="btn ${stateIcon[s]} ${s===st?"chosen":""}" data-rate="${s}" aria-pressed="${s===st}">${icon(stateIcon[s])} ${s==="know"?"Знаю":"Повторить"}</button>`).join("");
+}
+function cardList(list){
+ return list.map(entry=>`<details class="panel flashcard" data-key="${entry.key}">
+  <summary><small>${topicNames[entry.sh.id]} <span class="pill ${stateIcon[status(entry)]}">${status(entry)==="new"?"Новая":states[status(entry)]}</span></small>
+  <span>${entry.card.q}</span>${icon("next")}</summary>
+  <div class="stack">${answer(entry)}
+   <div class="spread"><div class="row">${ratings(status(entry))}</div>${link("topic/"+entry.sh.id,topicNames[entry.sh.id],"next")}</div>
+  </div></details>`).join("");
+}
+function cards(filter="all",topicId="all"){
+ if(!Object.hasOwn(states,filter))filter="all";
+ const sh=findShelf(topicId);
+ const selected=deck.filter(entry=>!sh||entry.sh===sh);
+ const list=selected.filter(entry=>filter==="all"||status(entry)===filter);
+ main.innerHTML=`<div class="spread"><h1>Карточки</h1>${hasQuiz()?link("quiz","Продолжить тренировку"):""}</div>
+ <p class="intro">Ответьте вслух и сверьтесь с разбором. В короткой тренировке до 10 вопросов. Сначала идут отмеченные на повторение, затем новые.</p>
+ <div class="filters">
+ <select aria-label="Тема карточек" id="topicSelect"><option value="all">Все темы</option>${SHELVES.map(s=>`<option value="${s.id}" ${sh===s?"selected":""}>${s.n}. ${topicNames[s.id]}</option>`).join("")}</select>
+ <div class="tabs">${Object.entries({all:"Все",...states}).map(([key,title])=>`<button aria-pressed="${key===filter}" data-go="cards/${key}/${sh?.id||"all"}">${title} ${key==="all"?selected.length:count(key,selected)}</button>`).join("")}</div></div>
+ ${list.length?`<div class="spread group"><h2>${sh?topicNames[sh.id]:"Все темы"}</h2><button class="btn primary" id="practice">${icon("play")} Тренировка · ${quizPool(list).length}</button></div>
+ <div class="stack">${cardList(list)}</div>`:`<div class="panel empty"><h3>В этой подборке пока нет карточек</h3><p>${filter==="learn"?"Отметьте сложный вопрос кнопкой «Повторить», чтобы вернуться к нему здесь.":filter==="new"?"Вы уже оценили все вопросы по этой теме.":"После самопроверки отметьте знакомые вопросы кнопкой «Знаю»."}</p><div class="row">${link(`cards/all/${sh?.id||"all"}`,"Показать все статусы")}</div></div>`}`;
+ $("#topicSelect").onchange=e=>go(`cards/${filter}/${e.target.value}`);
+ if($("#practice"))$("#practice").onclick=()=>startQuiz(list);
+ main.querySelectorAll("[data-key]").forEach(el=>{
+  const entry=cardByKey.get(el.dataset.key);
+  for(const btn of el.querySelectorAll("[data-rate]"))btn.onclick=()=>{
+   const before=el.getBoundingClientRect().top;
+   rate(entry,btn.dataset.rate);
+   const expanded=Array.from(main.querySelectorAll("details[open]"),d=>d.dataset.key);
+   cards(filter,topicId);
+   for(const node of main.querySelectorAll("details"))node.open=expanded.includes(node.dataset.key);
+   const current=main.querySelector(`[data-key="${entry.key}"]`);
+   if(current){
+    window.scrollBy(0,current.getBoundingClientRect().top-before);
+    current.querySelector(`[data-rate="${btn.dataset.rate}"]`).focus({preventScroll:true});
+   }
+  };
+ });
+}
+function quizPool(list){
+ const pending=list.filter(e=>status(e)!=="know");
+ return (pending.length?pending:list).slice(0,10);
+}
+function startQuiz(list,fromCase){
+ const shuffled=fromCase?[]:list.slice();
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ shuffled.sort((a,b)=>Number(status(b)==="learn")-Number(status(a)==="learn"));
+ const begin=()=>{
+  mem.quiz={keys:(fromCase?list:quizPool(shuffled)).map(entry=>entry.key),ratings:[],fromCase:fromCase?.id};
+  save();go("quiz");
+ };
+ if(hasQuiz())confirmAction("Начать другую тренировку?","Текущая подборка закроется. Ваши оценки карточек сохранятся.",begin);
+ else begin();
+}
+function showQuiz(){
+ const quiz=mem.quiz;
+ if(!quiz)return cards();
+ const i=quiz.ratings.length,n=quiz.keys.length;
+ const origin=findCase(quiz.fromCase);
+ const returnLink=origin?link("review/"+origin.id,"К разбору кейса"):link("cards","К карточкам");
+ if(i===n){
+  const again=quiz.keys.filter((_,idx)=>quiz.ratings[idx]==="learn").map(k=>cardByKey.get(k));
+  main.innerHTML=`<div class="focus panel box stack"><h1>Тренировка завершена</h1>
+   ${track(i,n)}<div class="row"><span class="pill know">Знаю ${n-again.length} из ${n}</span><span class="pill repeat">Повторить ${again.length}</span></div>
+   ${again.length?`<h3>Темы для повторения</h3>${[...new Set(again.map(entry=>entry.sh))].map(sh=>link("topic/"+sh.id,sh.title)).join("")}`:"<p>Все ответы отмечены как знакомые. Можно перейти к следующей подборке или попробовать кейс.</p>"}
+   <div class="row"><button id="again" class="btn primary">${again.length?"Повторить сложные":"Новая тренировка"}</button>${origin?returnLink:'<button class="btn" data-go="cases">К кейсам</button>'}</div></div>`;
+  $("#again").onclick=()=>startQuiz(again.length?again:deck,again.length?origin:null);
+  return;
+ }
+ const entry=cardByKey.get(quiz.keys[i]);
+ main.innerHTML=`<div class="focus stack">
+ <div class="spread"><h1>Тренировка</h1>${returnLink}</div>
+ <div class="panel quiz">
+  <div class="spread"><span class="pill">${topicNames[entry.sh.id]}</span><b>${i+1} из ${n}</b></div>
+  <div style="margin-top:20px">${track(i,n)}</div>
+  <h2>${entry.card.q}</h2>
+  <p class="muted" id="tip">Сформулируйте ответ своими словами. Какой пример вы приведёте на интервью?</p>
+  <div class="actions"><button class="btn primary" id="reveal">Показать ответ</button></div>
+  <div class="stack" id="solution" hidden>${answer(entry)}<div class="row">${ratings("")}</div>${reading(entry.sh)}</div>
+ </div></div>`;
+ $("#reveal").onclick=()=>{
+  $("#tip").hidden=true;$("#reveal").hidden=true;$("#solution").hidden=false;
+  $("#solution [data-rate]").focus({preventScroll:true});
+ };
+ for(const btn of main.querySelectorAll("[data-rate]"))btn.onclick=()=>{
+  quiz.ratings.push(btn.dataset.rate);
+  rate(entry,btn.dataset.rate);
+  showQuiz();main.focus({preventScroll:true});window.scrollTo(0,0);
+ };
+}
+function topic(sh){
+ const list=deck.filter(e=>e.sh===sh);
+ const known=count("know",list);
+ const related=CASES.filter(c=>c.topics.includes(sh.id));
+ main.innerHTML=`<div class="stack">
+  <div><p class="stepno">Тема ${Number(sh.n)} из ${SHELVES.length}</p><h1>${sh.title}</h1>
+  <p class="muted">${sh.src}</p></div>
+  <div class="panel box stack">
+   <div class="spread"><h2>Карточки · ${known} из ${list.length} изучено</h2>
+   <div class="row"><button class="btn" data-go="cards/all/${sh.id}">Все вопросы</button><button class="btn primary" id="practice">${icon("play")} Тренировка</button></div></div>
+   ${track(known,list.length)}
+  </div>
+  <div class="panel box stack"><h2>Главное для интервью</h2>
+  <div class="theory">${sh.theory.map(t=>`<p>${t}</p>`).join("")}</div></div>
+  <h2>Сравнение</h2><div class="panel tablewrap" tabindex="0"><table><thead><tr>${sh.table.h.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${sh.table.rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="panel box stack"><h2>Первоисточники</h2>${reading(sh)}</div>
+  <h2>Связанные кейсы</h2>${related.map(c=>link("case/"+c.id,c.title)).join("")}
+ </div>`;
+ $("#practice").onclick=()=>startQuiz(list);
+}
+function sources(){
+ main.innerHTML=`<h1>Источники</h1><p class="intro">В основе тренажёра три книги и две подборки материалов. Задачи и расчёты составлены для практики. Ссылки на книги ведут на страницы PDF рядом с index.html. Для GitHub нужен интернет.</p>
+ <div class="stack group">
+ ${Object.values(books).map(([title,authors,file])=>`<a class="panel jump" target="_blank" rel="noopener" href="${encodeURI(file)}"><span class="tile">${icon("sources")}</span><span><strong>${title}</strong><small>${authors} · PDF</small></span>${icon("external")}</a>`).join("")}
+ ${[[awesome,"Awesome Software Architecture","Паттерны, масштабирование и распределённые системы"],[adrRepo,"Architecture Decision Record","Шаблоны, рекомендации и примеры ADR"]].map(([url,name,desc])=>`<a class="panel jump" target="_blank" rel="noopener" href="${url}"><span class="tile">${icon("adr")}</span><span><strong>${name}</strong><small>GitHub · ${desc}</small></span>${icon("external")}</a>`).join("")}
+ <h2>Материалы по темам</h2>
+ ${SHELVES.map(sh=>`<section class="panel box stack">${link("topic/"+sh.id,sh.title)}${reading(sh)}</section>`).join("")}
+ </div>`;
+}
+
+
+/* ================= ИНТЕРВЬЮ ================= */
+let clock=null,startOnOpen=null;
+function pauseClock(){
+ if(!clock)return;
+ clock.attempt.remaining=Math.max(0,Math.ceil((clock.end-Date.now())/1000));
+ clearInterval(clock.interval);
+ clock=null;save();
+}
+function runClock(a){
+ if(clock||!a.remaining)return;
+ // Считаем от времени окончания. Фоновая вкладка может пропустить вызовы setInterval.
+ clock={attempt:a,end:Date.now()+a.remaining*1000,interval:setInterval(()=>{
+  a.remaining=Math.max(0,Math.ceil((clock.end-Date.now())/1000));
+  if(!a.remaining)pauseClock();
+  paintClock(a);
+ },250)};
+ paintClock(a);
+}
+function paintClock(a){
+ if(!$("#clock"))return;
+ const label=fmt(a.remaining);
+ if($("#clock").textContent!==label)$("#clock").textContent=label;
+ $("#clock").classList.toggle("low",a.remaining<=300);
+ $("#toggle").disabled=!a.remaining;
+ const running=String(!!clock);
+ if($("#toggle").dataset.running!==running){
+  $("#toggle").dataset.running=running;
+  $("#toggle").innerHTML=clock?icon("pause")+" Пауза":icon("play")+" Продолжить";
+ }
+ $("#expired").hidden=a.remaining>0;
+}
+function brief(c){
+ const a=attempt(c);
+ main.innerHTML=`<div class="focus stack">
+ <div class="spread">${link("cases","Все кейсы","back")}${level(c)}</div>
+ <div class="panel box stack">
+  <span class="tile ${c.id}">${icon(c.id)}</span>
+  <h1>${c.title}</h1><p class="interview">${c.brief} ${c.prompt}</p>
+  <div class="note"><b>${caseStatus(a)}</b> · 6 этапов<p>${a.finished?"Сверьте свои ответы с критериями или начните новую попытку.":"Отвечайте вслух или записывайте мысли. При переходе в другой раздел таймер остановится. Ответы и ориентиры для проверки доступны в разборе."}</p></div>
+  <div class="row">${caseAction(c)}${a.finished?`<button class="btn" id="restart">Новая попытка</button>`:`<button class="btn" data-go="review/${c.id}">Посмотреть разбор</button>`}</div>
+ </div>
+ <section class="panel box stack"><h2>Подготовка</h2>${link("plan","План ответа за 45 минут")}${topicLinks(c)}</section></div>`;
+ bindStart(c);bindRestart(c);
+}
+const topicLinks=c=>c.topics.map(id=>link("topic/"+id,findShelf(id).title,"next")).join("");
+function bindRestart(c){
+ if(!$("#restart"))return;
+ $("#restart").onclick=()=>confirmAction("Начать новую попытку?","Заметки и отметки этого кейса будут очищены. Черновик ADR и другие кейсы сохранятся.",()=>{
+  mem.sessions[c.id]={remaining:duration,phase:0,notes:[],checks:[],started:false,finished:false};
+  startOnOpen=c.id;
+  save();go("interview/"+c.id);
+ });
+}
+function flows(text=""){
+ const rows=text.split("\n").map(line=>line.split(/->|→/).map(s=>s.trim()).filter(Boolean)).filter(nodes=>nodes.length>1);
+ if(!rows.length)return "";
+ return '<div class="flows" aria-label="Схема потоков">'+rows.map(nodes=>
+  '<div class="flow">'+nodes.map(node=>'<span>'+esc(node)+'</span>').join(icon("arrow"))+'</div>'
+ ).join("")+'</div>';
+}
+function interview(c){
+ const a=attempt(c);
+ if(a.finished)return review(c);
+ a.started=true;
+ mem.featured=c.id;save();
+ main.innerHTML=`<div class="focus stack">
+ <div class="spread"><h1>${c.title}</h1>${link("case/"+c.id,"К условию")}</div>
+ <div class="panel box interview">${c.brief} ${c.prompt}</div>
+ <section class="panel timer spread">
+  <div class="row"><span id="clock" role="timer" class="clock"></span>
+  <button class="btn" id="toggle"></button>
+  <button id="reset" class="iconbtn" title="Сбросить таймер на 45 минут" aria-label="Сбросить таймер на 45 минут">${icon("reset")}</button></div>
+  <button class="action" id="finish">Завершить интервью ${icon("arrow")}</button>
+  <div id="expired" role="status" class="note warning" hidden>Время вышло. Можно дописать ответ или перейти к разбору.</div>
+ </section>
+ <div id="round" class="stack"></div>
+ <small>При выходе из кейса таймер встанет на паузу. Заметки сохраняются в этом браузере.</small></div>`;
+ function stage(i){
+  a.phase=i;save();
+  const [title,minutes,tip]=phases[i];
+  const last=i===phases.length-1;
+  $("#round").innerHTML=`<div class="phasebar">${phases.map(([label],j)=>`<button data-phase="${j}" aria-pressed="${j===i}" class="${a.notes[j]?.trim()?"filled":""}">${j+1}. ${label}</button>`).join("")}</div>
+  <section class="panel box stack">
+   <div class="stepno">Этап ${i+1} из ${phases.length} · ${title} · ${minutes} мин</div>
+   <h2 class="question" tabindex="-1">${c.rounds[i][0]}</h2>
+   <label class="field">Ваш ответ
+    ${i===3?'<small>Разделите узлы с помощью → или ->. Каждая цепочка на новой строке появится на схеме.</small>':""}
+    <textarea id="notes" placeholder="${i===3?"Клиент -> API -> Хранилище":"Запишите тезисы или ответьте вслух…"}"></textarea>
+   </label>
+   ${i===3?'<div id="flowPreview">'+flows(a.notes[i]||"")+'</div>':""}
+   <details><summary>Подсказка по этапу</summary><p>${tip}</p></details>
+   <div class="spread"><button class="btn" id="prev" ${i===0?"disabled":""}>${icon("back")} Назад</button>
+    <button class="btn primary" id="next">${last?"К разбору":"Далее"} ${icon("arrow")}</button></div>
+  </section>`;
+  $("#notes").value=a.notes[i]||"";
+  $("#notes").oninput=e=>{
+   a.notes[i]=e.target.value;
+   if(i===3)$("#flowPreview").innerHTML=flows(a.notes[i]);
+   $(`[data-phase="${i}"]`).classList.toggle("filled",!!a.notes[i].trim());save();
+  };
+  function jump(j){
+   stage(j);
+   $("#round h2").focus({preventScroll:true});
+   const top=$("#round").getBoundingClientRect().top;
+   if(top<80||top>innerHeight*.56)$("#round").scrollIntoView({block:"center"});
+  }
+  for(const btn of main.querySelectorAll("[data-phase]"))btn.onclick=()=>jump(+btn.dataset.phase);
+  $("#prev").onclick=()=>jump(i-1);
+  $("#next").onclick=last?finish:()=>jump(i+1);
+ }
+ function finish(){
+  pauseClock();a.finished=true;save();go("review/"+c.id);
+ }
+ $("#finish").onclick=()=>confirmAction("Перейти к разбору?","Таймер остановится. Ответы сохранятся для проверки по всем шести этапам.",finish);
+ $("#toggle").onclick=()=>{if(clock)pauseClock();else runClock(a);paintClock(a)};
+ $("#reset").onclick=()=>{pauseClock();a.remaining=duration;save();paintClock(a)};
+ stage(a.phase);
+ if(startOnOpen===c.id)runClock(a);
+ startOnOpen=null;
+ paintClock(a);
+}
+function download(name,markdownText){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([markdownText],{type:"text/markdown;charset=utf-8"}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function report(c,a){
+ const parts=c.rounds.map(([q,...points],i)=>{
+  const checked=points.map((p,j)=>"- ["+(a.checks[i*2+j]?"x":" ")+"] "+p).join("\n");
+  return ["## "+(i+1)+". "+phases[i][0],q,a.notes[i]?.trim()||"—",checked].join("\n\n");
+ });
+ return ["# "+c.title,c.brief+" "+c.prompt,"Отмечено пунктов — "+a.checks.filter(Boolean).length+" из "+c.rounds.length*2,...parts,"## Частая ошибка",c.pitfall].join("\n\n");
+}
+function review(c){
+ const a=attempt(c);
+ main.innerHTML=`<div class="focus stack">
+ <div class="spread">${link("case/"+c.id,"К условию","back")}<span class="muted">${a.finished?"Затрачено "+fmt(duration-a.remaining):"Самопроверка"}</span></div>
+ <h1>Разбор · ${c.title}</h1>
+ <p class="intro">${c.brief} ${c.prompt}</p>
+ <div class="panel box stack">
+  <div class="spread"><h2 id="score" aria-live="polite"></h2><button class="btn primary" data-go="adr/${c.id}">${icon("adr")} Оформить ADR</button></div>
+  <div id="checkProgress"></div>
+  <p>Отметьте то, что вы объяснили. Это один из возможных разборов. Если ваш вариант другой, проверьте, как он выполняет те же требования.</p>
+  <div id="suggest" class="note"></div>
+  <div><button class="action" id="report">${icon("download")} Скачать разбор с ответами (.md)</button></div>
+ </div>
+ ${c.rounds.map(([q,...points],i)=>`<section class="panel box" id="review-${i}">
+  <p class="stepno">${i+1}. ${phases[i][0]}</p><h3 style="margin:10px 0 16px">${q}</h3>
+  ${a.notes[i]?.trim()?`<div class="note"><b>Ваш ответ</b><p class="written">${esc(a.notes[i])}</p></div>`:""}
+  ${i===3?flows(a.notes[i]||""):""}
+  ${points.map((text,j)=>`<label class="check"><input type="checkbox" data-check="${i*2+j}" ${a.checks[i*2+j]?"checked":""}><span>${text}</span></label>`).join("")}
+ </section>`).join("")}
+ <div class="note warning"><b>Частая ошибка</b><p>${c.pitfall}</p></div>
+ <div class="panel box stack"><h2>Что повторить</h2>${topicLinks(c)}
+  <div class="row"><button class="btn primary" data-go="adr/${c.id}">Оформить ADR ${icon("arrow")}</button>
+  ${a.finished?`<button class="btn" id="restart">Новая попытка</button>`:caseAction(c)}
+  <button class="btn" data-go="cases">Другие кейсы</button></div>
+ </div></div>`;
+ function update(){
+  const n=a.checks.filter(Boolean).length,total=c.rounds.length*2;
+  $("#score").textContent=`Разобрано ${n} из ${total}`;
+  $("#checkProgress").innerHTML=track(n,total);
+  const gaps=followUp[c.id].flatMap((key,j)=>a.checks[2*j]&&a.checks[2*j+1]?[]:[{entry:cardByKey.get(key),phase:j}]);
+  const i=gaps[0]?.phase??-1;
+  $("#suggest").innerHTML=i<0?"Все пункты отмечены. Зафиксируйте главное решение и его последствия в ADR.":`<b>Следующий шаг · ${phases[i][0]}</b><p>${phases[i][2]}</p><div class="row" style="margin-top:12px"><button class="action" id="skip">К этапу ${i+1} ${icon("arrow")}</button>
+   <button class="btn" id="targeted">${icon("cards")} Повторить пропущенное · ${gaps.length}</button></div>`;
+  if(i>=0)$("#targeted").onclick=()=>startQuiz(gaps.map(gap=>gap.entry),c);
+  if(i>=0)$("#skip").onclick=()=>$("#review-"+i).scrollIntoView({block:"center"});
+ }
+ for(const input of main.querySelectorAll("[data-check]"))input.onchange=()=>{
+  a.checks[input.dataset.check]=input.checked;save();update();
+ };
+ $("#report").onclick=()=>download("interview-"+c.id+".md",report(c,a));
+ update();bindStart(c);bindRestart(c);
+}
+function plan(){
+ main.innerHTML=`<div class="focus stack"><div class="spread"><h1>План ответа за 45 минут</h1>${link("cases","Выбрать кейс")}</div>
+ <p class="intro">Договоритесь с интервьюером о главном сценарии и распределите время. Если заметили, что увлеклись деталями, вернитесь к требованиям.</p>
+ ${phases.map(([title,minutes,tip],i)=>`<section class="panel box stack"><div class="spread"><h3>${i+1}. ${title}</h3><span class="pill">${minutes} мин</span></div><p>${tip}</p></section>`).join("")}
+ <div class="note"><b>Как проверить оценку нагрузки</b><p>Средний RPS = активные пользователи за сутки × запросы на пользователя / 86 400. Для пика обоснуйте множитель. Для объёма хранения умножьте число записей за весь срок на размер одной записи. Отдельно учтите реплики и индексы.</p></div>
+ ${link("cases","Перейти к кейсам")}</div>`;
+}
+
+
+/* ================= КОНСТРУКТОР ADR ================= */
+const example={
+ title:"Вести журнал переводов в реляционной БД",
+ context:"Две проводки одного перевода должны фиксироваться вместе. В пике проходит 2 000 переводов/с. Операции нужно воспроизводить при аудите.",
+ drivers:"Целостность проводок, проверяемая история и опыт команды с SQL.",
+ first:"Единый реляционный журнал",firstPros:"Локальная транзакция и простая сверка.",firstCons:"Конкуренция при записях на один счёт.",
+ second:"Отдельные журналы по счетам",secondPros:"Можно разнести нагрузку по узлам.",secondCons:"Для перевода между секциями нужна координация.",
+ decision:"Храним обе проводки в одной транзакции PostgreSQL. Это позволяет проверять инвариант перевода в одной границе.",
+ positive:"Исправления видны как отдельные операции, обе стороны перевода можно сверить одним запросом.",
+ negative:"Нужно контролировать длительность блокировок и долю повторов на наиболее активных счетах."
+};
+function newDraft(c){
+ const now=new Date();
+ const date=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ return {format:"MADR",status:"proposed",date,...(c?{
+  title:c.decision,context:c.brief+" "+c.prompt,drivers:attempt(c).notes[0]||"",decision:attempt(c).notes[5]||""
+ }:{})};
+}
+function markdown(d){
+ const value=k=>d[k]?.trim()||"—";
+ const title=`# ${value("title")}`;
+ const consequences=`### Positive Consequences\n\n${value("positive")}\n\n### Negative Consequences\n\n${value("negative")}`;
+ if(d.format==="Nygard"){
+  return `${title}\n\n## Status\n\n${value("status")} (${value("date")})\n\n## Context\n\n${value("context")}\n\n## Decision\n\n${value("decision")}\n\n## Consequences\n\n${consequences}\n`;
+ }
+ const compare=k=>`### ${value(k)}\n\n- Плюсы — ${value(k+"Pros")}\n- Минусы — ${value(k+"Cons")}`;
+ return `${title}
+
+- Status: ${value("status")}
+- Date: ${value("date")}
+
+## Context and Problem Statement
+
+${value("context")}
+
+## Decision Drivers
+
+${value("drivers")}
+
+## Considered Options
+
+- ${value("first")}
+- ${value("second")}
+
+## Decision Outcome
+
+${value("decision")}
+
+${consequences}
+
+## Pros and Cons of the Options
+
+${compare("first")}
+
+${compare("second")}
+`;
+}
+function editor(c){
+ const key=c?.id||"general";
+ const d=mem.drafts[key]??=newDraft(c);
+ save();
+ const field=(id,label,type="textarea",hint="")=>`<label class="field">${label}${type==="textarea"?`<textarea name="${id}" placeholder="${hint}"></textarea>`:`<input name="${id}" type="${type}">`}</label>`;
+ const option=(id,n)=>`<details class="note"><summary>Вариант ${n}</summary><div class="stack">${field(id,"Название","text")}${field(id+"Pros","Преимущества")}${field(id+"Cons","Недостатки")}</div></details>`;
+ main.innerHTML=`<div class="spread"><h1>Конструктор ADR</h1>${c?link(`review/${key}`,"К разбору"):link("topic/adr","Как написать ADR")}</div>
+ <p class="intro">Зафиксируйте одно архитектурное решение. У каждого кейса свой черновик. MADR включает сравнение двух вариантов, Nygard оставляет только контекст, решение и последствия.</p>
+ <div class="filters">
+ <select aria-label="Черновик" id="draft"><option value="">Свой пример</option>${CASES.map(cs=>`<option value="${cs.id}" ${c===cs?"selected":""}>${cs.title}</option>`).join("")}</select>
+ <div class="tabs">${["MADR","Nygard"].map(format=>`<button data-format="${format}" aria-pressed="${d.format===format}">${format}</button>`).join("")}</div>
+ ${!c?'<button class="action" id="example">Заполнить пример</button>':""}
+ </div>
+ <div class="adrgrid">
+  <form id="adrForm" class="panel box stack">
+   ${field("title","Название решения","text")}
+   <label class="field">Статус<select name="status">${["proposed","accepted","rejected","deprecated","superseded"].map(value=>`<option>${value}</option>`).join("")}</select></label>
+   ${field("date","Дата","date")}
+   ${field("context","Контекст и проблема","textarea","Какие требования и ограничения влияют на выбор?")}
+   <div class="stack" id="comparison" ${d.format==="Nygard"?"hidden":""}>
+    ${field("drivers","Критерии выбора","textarea","Какие свойства особенно важны и почему?")}
+    ${option("first",1)}${option("second",2)}
+   </div>
+   ${field("decision","Решение и обоснование","textarea","Что выбираете и почему это подходит?")}
+   ${c&&attempt(c).notes[5]?.trim()?'<button type="button" class="action" id="import">Вставить ответ из последнего этапа</button>':""}
+   ${field("positive","Положительные последствия")}
+   ${field("negative","Риски и издержки")}
+   <small>Черновик сохраняется в этом браузере. При смене шаблона скрытые поля сохраняются.</small>
+   ${reading(findShelf("adr"))}
+  </form>
+  <div class="preview stack">
+   <div class="row"><button id="copyBtn" class="btn primary">${icon("copy")} Скопировать</button><button id="dlBtn" class="btn">${icon("download")} Скачать .md</button></div>
+   <div id="copyMsg" class="small" role="status" hidden></div>
+   <pre id="adrOut" tabindex="0" aria-label="Предпросмотр Markdown"></pre>
+  </div>
+ </div>`;
+ const form=$("#adrForm"),output=$("#adrOut"),message=$("#copyMsg");
+ for(const input of form.elements)input.value=d[input.name]??"";
+ output.textContent=markdown(d);
+ form.onsubmit=e=>e.preventDefault();
+ form.oninput=e=>{
+  d[e.target.name]=e.target.value;
+  output.textContent=markdown(d);message.hidden=true;save();
+ };
+ $("#draft").onchange=e=>go(e.target.value?"adr/"+e.target.value:"adr");
+ for(const btn of main.querySelectorAll("[data-format]"))btn.onclick=()=>{d.format=btn.dataset.format;editor(c)};
+ if($("#example"))$("#example").onclick=()=>confirmAction("Подставить учебный пример?","Текущий общий черновик будет заменён примером решения о хранении переводов.",()=>{
+  mem.drafts.general={...newDraft(),...example};editor();
+ });
+ if($("#import"))$("#import").onclick=()=>{
+  const replace=()=>{
+   const field=form.elements.decision;
+   field.value=attempt(c).notes[5];
+   field.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+  if(d.decision?.trim())confirmAction("Заменить обоснование?","В поле решения будет записан ответ с последнего этапа этого кейса.",replace);
+  else replace();
+ };
+ $("#copyBtn").onclick=async()=>{
+  let copied=false;
+  try{await navigator.clipboard.writeText(output.textContent);copied=true}
+  catch{
+   const range=document.createRange(),selection=getSelection();
+   range.selectNodeContents(output);selection.removeAllRanges();selection.addRange(range);
+   try{copied=document.execCommand("copy")}catch{}
+  }
+  message.hidden=false;
+  message.textContent=copied?"Markdown скопирован":"Текст выделен. Скопируйте его с помощью Ctrl+C или ⌘C.";
+ };
+ $("#dlBtn").onclick=()=>download(`adr-${key}-${d.format.toLowerCase()}.md`,output.textContent);
+}
+
+/* ================= ПОИСК ================= */
+const norm=text=>plain(text).toLowerCase().replaceAll("ё","е");
+const searchItems=[
+ ...CASES.map(c=>({name:c.title,category:"Кейс",path:`case/${c.id}`,text:[c.brief,c.prompt,c.pitfall,...c.rounds.flat()]})),
+ ...SHELVES.map(sh=>({name:sh.title,category:`Тема ${sh.n}`,path:`topic/${sh.id}`,text:[sh.src,...sh.theory,...sh.table.rows.flat()]})),
+ ...deck.map(({sh,card,key})=>({name:plain(card.q),category:`Карточка · ${topicNames[sh.id]}`,key,text:[card.a,card.trap]})),
+ ...["plan","adr","sources"].map(key=>({name:names[key],category:"Раздел",path:key,text:[]}))
+].map(item=>({...item,terms:norm([item.name,...item.text].join(" "))}));
+function search(){
+ const term=norm(query.value.trim());
+ if(!term){
+  render();query.focus();return;
+ }
+ pauseClock();highlight("search");
+ const words=term.split(/\s+/);
+ const hits=searchItems.filter(item=>words.every(w=>item.terms.includes(w)))
+  .sort((a,b)=>Number(norm(b.name).includes(term))-Number(norm(a.name).includes(term)));
+ main.innerHTML=`<div class="spread"><h1>Поиск</h1><button class="action" id="closeSearch">Закрыть поиск</button></div>
+ <p class="muted" role="status">Найдено по запросу «${esc(query.value.trim())}» — ${hits.length}</p>
+ <div class="stack group">${hits.map(item=>item.key?
+ `<details class="panel box"><summary><small>${item.category}</small> ${esc(item.name)}</summary><div class="stack">${answer(cardByKey.get(item.key))}<div class="row" data-card="${item.key}">${ratings(status(cardByKey.get(item.key)))}</div>${link("topic/"+cardByKey.get(item.key).sh.id,"Перейти к теме")}</div></details>`:
+ `<button class="panel result" data-go="${item.path}"><span><small>${item.category}</small><strong>${esc(item.name)}</strong></span>${icon("next")}</button>`).join("")||
+ `<div class="panel empty"><h3>Ничего не найдено</h3><p>Попробуйте другой запрос, например «шардинг», «сага» или «outbox».</p></div>`}</div>`;
+ $("#closeSearch").onclick=render;
+ for(const box of main.querySelectorAll("[data-card]"))box.onclick=e=>{
+  const btn=e.target.closest("[data-rate]");
+  if(!btn)return;
+  rate(cardByKey.get(box.dataset.card),btn.dataset.rate);
+  box.innerHTML=ratings(btn.dataset.rate);
+ };
+ window.scrollTo(0,0);
+}
+query.addEventListener("input",search);
+document.addEventListener("keydown",event=>{
+ if($("#confirm").open)return;
+ if(event.key==="Escape"){
+  if(document.body.classList.contains("drawer")){drawer(false);$("#menuBtn").focus()}
+  else if(query.value||document.activeElement===query)render();
+ }
+ if(event.key==="/"&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&!event.target.matches("input,textarea,select")&&!$(".shell").inert){
+  event.preventDefault();query.focus();query.select();
+ }
+});
+theme();nav();render();
+
+</script></body></html>
